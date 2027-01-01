@@ -166,6 +166,32 @@ fn frase_so_grava_depois_do_certo() {
     assert_eq!(lista(&j), []);
 }
 
+/// O aviso de permissão do teclado tira o foco da janela e some junto com o teclado (o Slint o fecha).
+#[test]
+fn ensina_a_liberar_o_microfone_quando_ele_nao_abre() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("microfone");
+    let j = casa_com(&pasta, &["Arroz"]);
+    let ativa = |sim| {
+        j.window().dispatch_event(WindowEvent::WindowActiveChanged(sim));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    };
+    let ajuda = "O microfone não abriu? Nas Configurações do celular, toque em Apps, Gboard, Permissões, Microfone e permita.";
+    ativa(true);
+    tocar(&j, "Falar");
+    ativa(true);
+    assert!(!existe(&j, ajuda));
+    ativa(false);
+    ativa(true);
+    assert!(existe(&j, ajuda));
+
+    // Abrir de novo começa sem a ajuda.
+    tocar(&j, "Fechar");
+    tocar(&j, "Falar");
+    ativa(true);
+    assert!(!existe(&j, ajuda));
+}
+
 #[test]
 fn ronda_responde_volta_e_termina() {
     init_no_event_loop();
@@ -223,6 +249,33 @@ fn busca_acrescenta_renomeia_e_tira() {
     tocar(&j, "Vela grande. Mudar nome ou tirar da casa");
     tocar(&j, "Tirar da casa");
     assert!(!pasta.gravado().contains("Vela"));
+}
+
+#[test]
+fn catalogo_grande_so_aparece_na_busca() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("catalogo");
+    let j = pasta.abrir();
+    let app = j.global::<App>();
+    let opcoes: usize = app.get_grupos().iter().map(|g| g.opcoes.row_count()).sum();
+    assert!(opcoes <= 130, "primeiro uso com {opcoes} produtos");
+    drop(j);
+
+    let j = casa_com(&pasta, &["Arroz"]);
+    let app = j.global::<App>();
+    let sugestoes = |busca: &str| {
+        app.set_busca(busca.into());
+        app.invoke_buscar();
+        app.get_casa().iter().filter(|l| l.tipo == TipoLinha::Sugestao).map(|l| l.nome.to_string()).collect::<Vec<_>>()
+    };
+    // O nome procurado vem primeiro, e a lista continua curta.
+    for nome in ["Uva", "Coco", "Queijo", "Pera", "Milho verde"] {
+        assert_eq!(sugestoes(nome)[0], nome);
+    }
+    assert!(sugestoes("a").len() <= 9);
+    sugestoes("pão de hamb");
+    tocar(&j, "+ Pôr em casa: Pão de hambúrguer");
+    assert!(pasta.gravado().contains("Pão de hambúrguer | Mercearia | Tem"));
 }
 
 #[test]

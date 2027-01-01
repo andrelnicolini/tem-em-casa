@@ -273,6 +273,7 @@ component Campo inherits Rectangle {
     in-out property <string> text <=> entrada.text;
     in property <string> dica;
     in property <bool> varias-linhas;
+    out property <bool> com-cursor: entrada.has-focus;
     callback aceito();
     callback editado();
     public function focar() { entrada.focus(); }
@@ -604,6 +605,7 @@ component Comprar inherits VerticalLayout {
 }
 
 component PainelFalar inherits VerticalLayout {
+    property <bool> microfone-falhou;
     spacing: 14px;
     alignment: start;
     Paragrafo {
@@ -616,7 +618,14 @@ component PainelFalar inherits VerticalLayout {
         editado => { App.frase-erro = ""; }
     }
     if App.frase-erro != "": Paragrafo { texto: App.frase-erro; cor: Cor.erro; }
+    if microfone-falhou: Paragrafo {
+        texto: "O microfone não abriu? Nas Configurações do celular, toque em Apps, Gboard, Permissões, Microfone e permita.";
+        cor: Cor.tinta;
+    }
     Botao { principal: true; texto: "Pronto"; icone: @image-url("icones/tem.svg"); clicked => { App.entender(); } }
+    // O teclado sem permissão abre um aviso, que tira o cursor do campo e some antes de ser lido.
+    property <bool> com-cursor: campo.com-cursor;
+    changed com-cursor => { if (!com-cursor) { microfone-falhou = true; } }
     init => { campo.focar(); }
 }
 

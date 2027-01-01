@@ -7,7 +7,7 @@
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `src/produtos.rs` | Categorias e cerca de 100 produtos, com apelidos ("miojo", "cândida") |
+| `src/produtos.rs` | Categorias, cerca de 100 produtos do primeiro uso e mais 500 para a busca e a frase, com apelidos ("miojo", "cândida") |
 | `src/regras.rs` | Regras puras, com testes: estados, lista, ronda, frase, cópia |
 | `src/lib.rs` | Liga as regras às telas, grava os dados, entrada do Android |
 | `ui/app.slint` | Telas e cores dos modos claro e escuro |

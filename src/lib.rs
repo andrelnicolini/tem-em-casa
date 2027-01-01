@@ -1,7 +1,7 @@
 mod produtos;
 mod regras;
 
-use produtos::{CATALOGO, produtos};
+use produtos::{CATALOGO, comuns, produtos};
 use regras::{Casa, Estado, Item, chave, normalizar};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
@@ -197,7 +197,7 @@ impl Controle {
         let grupos: Vec<Grupo> = CATALOGO
             .iter()
             .map(|(cat, _)| {
-                let opcoes: Vec<Opcao> = produtos()
+                let opcoes: Vec<Opcao> = comuns()
                     .filter(|p| p.cat == *cat)
                     .map(|p| Opcao { nome: p.nome.into(), marcado: d.escolhidos.contains(p.nome) })
                     .collect();
@@ -227,7 +227,7 @@ impl Controle {
     fn montar_casa(&self) {
         let gravou = self.mudar_sem_desfazer(|d| {
             d.casa.criada_em = agora();
-            d.casa.itens = produtos()
+            d.casa.itens = comuns()
                 .filter(|p| d.escolhidos.contains(p.nome))
                 .map(|p| Item { nome: p.nome.into(), cat: p.cat, estado: Estado::Tem, visto: 0 })
                 .collect();
@@ -471,11 +471,13 @@ fn linhas_da_casa(itens: &[Item], busca: &str) -> Vec<Linha> {
         linhas.extend(grupo.iter().map(|i| linha(TipoLinha::Item, &i.nome, i.estado, false)));
     }
     if !procurado.is_empty() {
-        let sugestoes = produtos()
+        let mut sugestoes: Vec<_> = produtos()
             .filter(|p| bate(p.nome) || p.apelidos.iter().any(|a| bate(a)))
             .filter(|p| regras::posicao(itens, p.nome).is_none())
-            .take(8);
-        linhas.extend(sugestoes.map(|p| linha(TipoLinha::Sugestao, p.nome, Estado::Tem, false)));
+            .collect();
+        // Primeiro o que começa com o texto, do nome mais curto ao mais longo.
+        sugestoes.sort_by_cached_key(|p| (!normalizar(p.nome).starts_with(&procurado), p.nome.chars().count()));
+        linhas.extend(sugestoes.iter().take(8).map(|p| linha(TipoLinha::Sugestao, p.nome, Estado::Tem, false)));
         let digitado = regras::reconhecer(busca, itens);
         let ja_aparece = linhas.iter().any(|l| l.tipo != TipoLinha::Titulo && chave(&l.nome) == chave(&digitado.nome));
         if digitado.novo && !digitado.nome.is_empty() && !ja_aparece {

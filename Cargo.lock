@@ -4422,7 +4422,7 @@ dependencies = [
 
 [[package]]
 name = "tem-em-casa"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "i-slint-backend-testing",
  "slint",

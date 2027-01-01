@@ -381,6 +381,7 @@ pub fn interpretar(frase: &str, itens: &[Item]) -> Vec<(Produto, Estado)> {
 mod testes {
     use super::Estado::*;
     use super::*;
+    use crate::produtos::comuns;
 
     const AGORA: u64 = 1_798_804_800;
     const HORA: u64 = 3600;
@@ -397,13 +398,34 @@ mod testes {
     #[test]
     fn catalogo_sem_repetidos() {
         let mut vistos = std::collections::HashSet::new();
-        assert!((95..=130).contains(&produtos().count()));
+        assert!((95..=130).contains(&comuns().count()));
+        assert!(produtos().count() >= comuns().count() + 500);
         for p in produtos() {
             for n in std::iter::once(p.nome).chain(p.apelidos) {
                 // "Cheiro-verde" e "cheiro verde" são chaves diferentes de propósito.
                 assert!(vistos.insert(chave(n)), "repetido: {n}");
             }
         }
+    }
+
+    /// "Acabou banana maçã" são dois produtos: um nome só pode juntar outros dois nos casos conferidos aqui.
+    #[test]
+    fn nome_do_catalogo_nao_junta_dois_produtos() {
+        let donos: std::collections::BTreeMap<String, &str> =
+            produtos().flat_map(|p| std::iter::once(p.nome).chain(p.apelidos).map(move |n| (chave(n), p.nome))).collect();
+        let mut ambiguos = vec![];
+        for (k, dono) in &donos {
+            let partes: Vec<&str> = k.split(' ').collect();
+            for i in 1..partes.len() {
+                let (a, b) = (partes[..i].join(" "), partes[i..].join(" "));
+                let b = b.strip_prefix("e ").unwrap_or(&b);
+                // "Queijo mussarela" não confunde: as duas partes levam ao mesmo produto.
+                if donos.contains_key(&a) && donos.get(b).is_some_and(|d| d != dono) {
+                    ambiguos.push(k.as_str());
+                }
+            }
+        }
+        assert_eq!(ambiguos, ["coca cola", "couve manteiga", "pimenta calabresa"]);
     }
 
     #[test]
@@ -453,6 +475,9 @@ mod testes {
             ("não tem mais pão", &[("Pão francês", Acabou)]),
             ("não acabou o arroz", &[("Arroz", Tem)]),
             ("tem pouco óleo", &[("Óleo", Acabando)]),
+            ("acabou o feijão preto e a água com gás", &[("Feijão preto", Acabou), ("Água com gás", Acabou)]),
+            ("comprei pão de hambúrguer, queijo mussarela e tangerina", &[("Pão de hambúrguer", Tem), ("Queijo muçarela", Tem), ("Mexerica", Tem)]),
+            ("acabou sal alho e pimenta do reino", &[("Sal", Acabou), ("Alho", Acabou), ("Pimenta-do-reino", Acabou)]),
             ("tenho que comprar miojo", &[("Macarrão instantâneo", Acabou)]),
             ("acabei de comprar cândida", &[("Água sanitária", Tem)]),
             ("acho que acabou o café lá em casa", &[("Café", Acabou)]),

@@ -17,7 +17,8 @@ Precisa de um celular com Android 8 ou mais novo, de 64 bits.
 - **Primeiro uso:** toque nos produtos que você usa e depois em "Montar minha casa".
 - **Casa:** toque em Tem, Acabando ou Acabou para mudar a situação. Toque no nome para corrigir ou tirar o produto.
 - **Comprar:** o que está acabando ou acabou entra sozinho na lista, separado pelas seções do mercado. Marque o que comprou, e o produto volta a "Tem".
-- **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado.
+- **Buscar:** o app já conhece cerca de 600 produtos. Escreva o começo do nome e toque em "Pôr em casa". Se não achar, ele aceita o nome que você escreveu.
+- **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado. Se ele não abrir, permita o microfone em Configurações → Apps → Gboard → Permissões.
 - **Conferir a casa:** o app pergunta um produto por vez, começando pelos que estão há mais tempo sem conferir.
 - **Enviar no WhatsApp:** manda a lista como texto comum.
 

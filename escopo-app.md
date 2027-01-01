@@ -14,7 +14,7 @@ Um app que responde a duas perguntas de quem cuida da casa: **"ainda tem?"** e *
 1. **Sem números.** Cada item tem três estados: **Tem**, **Acabando** e **Acabou**. Um toque muda o estado.
 2. **Fale e pronto.** "Acabou o arroz e o detergente, comprei leite." O app mostra o que entendeu e só grava depois do "Certo".
 3. **Conferir a casa.** Antes da compra, o app mostra um item por vez, com três botões grandes. São no máximo 15 itens, começando pelos que estão há mais tempo sem confirmação. É isso que impede o estoque de ficar errado.
-4. **Casa já montada.** No primeiro uso aparecem cerca de 100 produtos comuns no Brasil. A pessoa só toca nos que usa.
+4. **Casa já montada.** No primeiro uso aparecem cerca de 100 produtos comuns no Brasil. A pessoa só toca nos que usa. Outros 500, tirados das seções de atacados, aparecem na busca e na fala.
 
 ## As telas
 
