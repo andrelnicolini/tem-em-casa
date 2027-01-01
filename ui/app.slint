@@ -1,4 +1,5 @@
-import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { ScrollView, AboutSlint, Palette } from "std-widgets.slint";
+import "fontes/Jost.ttf";
 
 export enum Tela { casa, comprar }
 export enum Painel { nenhum, falar, conferir, ronda, item, copia, sobre }
@@ -16,6 +17,7 @@ export struct Opcao { nome: string, marcado: bool }
 export struct Grupo { nome: string, opcoes: [Opcao] }
 
 export global App {
+    in property <bool> escuro: Palette.color-scheme == ColorScheme.dark;
     in property <bool> montada;
     in-out property <Tela> tela;
     in-out property <Painel> painel;
@@ -92,22 +94,54 @@ export global App {
         s == Situacao.tem ? "Tem" : s == Situacao.acabando ? "Acabando" : "Acabou"
     }
     public pure function fundo(s: Situacao) -> color {
-        s == Situacao.tem ? #d9f2e1 : s == Situacao.acabando ? #ffedb8 : #fbd5d0
+        s == Situacao.tem ? (escuro ? #1d7a44 : #bfebcb) : s == Situacao.acabando ? (escuro ? #ffc93d : #ffdd7a) : (escuro ? #c8372b : #f9bdb5)
     }
     public pure function tinta(s: Situacao) -> color {
-        s == Situacao.tem ? #14532d : s == Situacao.acabando ? #5f3b00 : #7f1d1d
+        s == Situacao.tem ? (escuro ? #ffffff : #0b4021) : s == Situacao.acabando ? (escuro ? #2b1b00 : #472b00) : (escuro ? #ffffff : #650e0e)
+    }
+    public pure function sinal(s: Situacao) -> image {
+        s == Situacao.tem ? @image-url("icones/tem.svg") : s == Situacao.acabando ? @image-url("icones/acabando.svg") : @image-url("icones/acabou.svg")
+    }
+    /// Ícone de uma tarja: a categoria, na Casa, ou a situação, em Comprar.
+    public pure function icone(titulo: string) -> image {
+        titulo == "Mercearia" ? @image-url("icones/mercearia.svg")
+            : titulo == "Geladeira e carnes" ? @image-url("icones/geladeira.svg")
+            : titulo == "Frutas e verduras" ? @image-url("icones/frutas.svg")
+            : titulo == "Limpeza" ? @image-url("icones/limpeza.svg")
+            : titulo == "Higiene" ? @image-url("icones/higiene.svg")
+            : titulo == "Bebê" ? @image-url("icones/bebe.svg")
+            : titulo == "Pets" ? @image-url("icones/pets.svg")
+            : titulo == "Acabando" ? @image-url("icones/acabando.svg")
+            : titulo == "Acabou" ? @image-url("icones/acabou.svg")
+            : @image-url("icones/outros.svg")
     }
 }
 
 global Cor {
-    out property <color> azul: #1d4e9e;
-    out property <color> azul-claro: #e1eaf8;
-    out property <color> fundo: #f2f5fa;
-    out property <color> papel: #ffffff;
-    out property <color> tinta: #16233a;
-    out property <color> suave: #4d5b73;
-    out property <color> linha: #d3dbe8;
-    out property <color> erro: #a11b1b;
+    out property <color> azul: App.escuro ? #8ccbff : #1450b8;
+    /// O que vai escrito sobre o azul.
+    out property <color> sobre-azul: App.escuro ? #061a3d : #ffffff;
+    out property <color> azul-claro: App.escuro ? #1f4480 : #cfe2fa;
+    out property <color> sobre-azul-claro: App.escuro ? #ffffff : #0b2a5b;
+    /// Topo do app e tarjas: a letra é sempre branca.
+    out property <color> topo: App.escuro ? #0e3478 : #1450b8;
+    out property <color> tarja: App.escuro ? #1b55ad : #0b3a8c;
+    out property <color> fundo: App.escuro ? #050d1c : #e9f1fb;
+    out property <color> papel: App.escuro ? #0e1f3f : #ffffff;
+    out property <color> tinta: App.escuro ? #ffffff : #061a3d;
+    out property <color> suave: App.escuro ? #c3d6f0 : #2f4a70;
+    out property <color> linha: App.escuro ? #37568a : #a9c2e3;
+    out property <color> erro: App.escuro ? #ffb3aa : #9b1414;
+}
+
+component Icone inherits Image {
+    in property <color> cor;
+    in property <length> tamanho: 24px;
+    colorize: cor;
+    width: tamanho;
+    height: tamanho;
+    image-fit: contain;
+    accessible-role: none;
 }
 
 /// Área que responde a toque, teclado e leitor de tela.
@@ -149,16 +183,23 @@ component Botao inherits Tocavel {
     in property <string> texto;
     in property <bool> principal;
     in property <color> cor: principal ? Cor.azul : Cor.azul-claro;
-    in property <color> tinta: principal ? white : Cor.azul;
+    in property <color> tinta: principal ? Cor.sobre-azul : Cor.sobre-azul-claro;
+    in property <image> icone;
     rotulo: texto;
     min-height: 56px;
     border-radius: 14px;
     background: cor;
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: center;
+        if root.icone.width > 0: VerticalLayout {
+            alignment: center;
+            Icone { source: root.icone; cor: root.tinta; }
+        }
         Text {
-            text: root.texto;
+            text: root.texto.to-uppercase();
             color: root.tinta;
             font-size: 18px;
             font-weight: 600;
@@ -170,18 +211,64 @@ component Botao inherits Tocavel {
     }
 }
 
-component Paragrafo inherits Text {
-    wrap: word-wrap;
-    font-size: 17px;
-    color: Cor.suave;
+// As telas aparecem em maiúsculas, mas o leitor de tela recebe o texto normal, para não soletrar.
+component Paragrafo inherits VerticalLayout {
+    in property <string> texto;
+    in property <bool> maiusculas: true;
+    in property <length> tamanho: 17px;
+    in property <color> cor: Cor.suave;
+    in property <TextHorizontalAlignment> alinhamento;
+    Text {
+        horizontal-alignment: root.alinhamento;
+        text: root.maiusculas ? root.texto.to-uppercase() : root.texto;
+        accessible-label: root.texto;
+        wrap: word-wrap;
+        font-size: root.tamanho;
+        color: root.cor;
+    }
 }
 
-component Titulo inherits Text {
-    font-size: 15px;
+component Destaque inherits Text {
+    in property <string> texto;
+    text: texto.to-uppercase();
+    accessible-label: texto;
+    font-size: 26px;
     font-weight: 700;
-    color: Cor.azul;
-    height: 44px;
-    vertical-alignment: bottom;
+    color: Cor.tinta;
+    wrap: word-wrap;
+}
+
+/// Tarja que abre cada grupo da lista.
+component Titulo inherits VerticalLayout {
+    in property <string> texto;
+    in property <image> icone;
+    in property <length> antes: 14px;
+    padding-top: antes;
+    Rectangle {
+        height: 42px;
+        border-radius: 10px;
+        background: Cor.tarja;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                Icone { source: root.icone; cor: white; }
+            }
+            Text {
+                text: root.texto.to-uppercase();
+                accessible-label: root.texto;
+                horizontal-stretch: 1;
+                font-size: 17px;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                color: white;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
 }
 
 component Campo inherits Rectangle {
@@ -207,9 +294,9 @@ component Campo inherits Rectangle {
         y: root.varias-linhas ? 14px : 0;
         width: parent.width - 28px;
         height: root.varias-linhas ? parent.height - 28px : parent.height;
-        text: root.dica;
+        text: root.dica.to-uppercase();
         color: Cor.suave;
-        font-size: 18px;
+        font-size: 17px;
         wrap: root.varias-linhas ? word-wrap : no-wrap;
         overflow: elide;
         vertical-alignment: root.varias-linhas ? top : center;
@@ -236,12 +323,21 @@ component Selo inherits Rectangle {
     in property <Situacao> situacao;
     border-radius: self.height / 2;
     background: App.fundo(situacao);
-    Text {
-        text: App.texto(root.situacao);
-        color: App.tinta(root.situacao);
-        font-size: 17px;
-        font-weight: 700;
-        accessible-role: none;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Icone { source: App.sinal(root.situacao); cor: App.tinta(root.situacao); tamanho: 18px; }
+        }
+        Text {
+            text: App.texto(root.situacao).to-uppercase();
+            color: App.tinta(root.situacao);
+            font-size: 16px;
+            font-weight: 700;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
     }
 }
 
@@ -260,13 +356,35 @@ component Ficha inherits Tocavel {
     HorizontalLayout {
         padding-left: 16px;
         padding-right: 16px;
+        spacing: 7px;
+        if root.marcado: VerticalLayout {
+            alignment: center;
+            Icone { source: @image-url("icones/tem.svg"); cor: Cor.sobre-azul; tamanho: 18px; }
+        }
         Text {
-            text: (root.marcado ? "✓ " : "") + root.texto;
-            color: root.marcado ? white : Cor.tinta;
-            font-size: 17px;
+            text: root.texto.to-uppercase();
+            color: root.marcado ? Cor.sobre-azul : Cor.tinta;
+            font-size: 16px;
+            font-weight: 500;
             vertical-alignment: center;
             accessible-role: none;
         }
+    }
+}
+
+/// Lista sem nada: um desenho e a explicação.
+component Vazio inherits VerticalLayout {
+    in property <string> texto;
+    padding-top: 24px;
+    spacing: 14px;
+    Image { source: @image-url("desenhos/vazia.svg"); height: 130px; image-fit: contain; accessible-role: none; }
+    Text {
+        text: root.texto.to-uppercase();
+        accessible-label: root.texto;
+        font-size: 17px;
+        color: Cor.suave;
+        horizontal-alignment: center;
+        wrap: word-wrap;
     }
 }
 
@@ -274,8 +392,8 @@ component PrimeiroUso inherits VerticalLayout {
     VerticalLayout {
         padding: 16px;
         spacing: 6px;
-        Text { text: "O que você usa em casa?"; font-size: 26px; font-weight: 700; color: Cor.tinta; wrap: word-wrap; }
-        Paragrafo { text: "Toque nos produtos. Depois você pode mudar à vontade."; }
+        Destaque { texto: "O que você usa em casa?"; }
+        Paragrafo { texto: "Toque nos produtos. Depois você pode mudar à vontade."; }
     }
     ScrollView {
         vertical-stretch: 1;
@@ -287,7 +405,7 @@ component PrimeiroUso inherits VerticalLayout {
             alignment: start;
             for grupo in App.grupos: VerticalLayout {
                 spacing: 8px;
-                Titulo { text: grupo.nome; }
+                Titulo { texto: grupo.nome; icone: App.icone(grupo.nome); }
                 FlexboxLayout {
                     spacing: 8px;
                     flex-wrap: wrap;
@@ -307,9 +425,10 @@ component PrimeiroUso inherits VerticalLayout {
             principal: true;
             texto: App.escolhidos == 0 ? "Escolha pelo menos um" : "Montar minha casa (" + App.escolhidos + ")";
             ativo: App.escolhidos > 0;
+            icone: @image-url("icones/casa.svg");
             clicked => { App.montar-casa(); }
         }
-        Botao { texto: "Já tenho uma cópia"; clicked => { App.abrir-copia(); } }
+        Botao { texto: "Já tenho uma cópia"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
     }
 }
 
@@ -325,6 +444,7 @@ component Casa inherits VerticalLayout {
         }
         if App.lembrar-copia: Botao {
             texto: "Faz tempo que você não guarda uma cópia. Guardar agora";
+            icone: @image-url("icones/copiar.svg");
             cor: App.fundo(Situacao.acabando);
             tinta: App.tinta(Situacao.acabando);
             clicked => { App.abrir-copia(); }
@@ -339,7 +459,7 @@ component Casa inherits VerticalLayout {
             padding-bottom: 16px;
             alignment: start;
             for l in App.casa: VerticalLayout {
-                if l.tipo == TipoLinha.titulo: Titulo { text: l.nome; }
+                if l.tipo == TipoLinha.titulo: Titulo { texto: l.nome; icone: App.icone(l.nome); }
                 if l.tipo == TipoLinha.item: Rectangle {
                     height: 60px;
                     HorizontalLayout {
@@ -353,8 +473,10 @@ component Casa inherits VerticalLayout {
                                 x: 4px;
                                 width: parent.width - 8px;
                                 height: parent.height;
-                                text: l.nome;
-                                font-size: 19px;
+                                text: l.nome.to-uppercase();
+                                wrap: word-wrap;
+                                font-size: 17px;
+                                font-weight: 500;
                                 color: Cor.tinta;
                                 vertical-alignment: center;
                                 overflow: elide;
@@ -365,7 +487,7 @@ component Casa inherits VerticalLayout {
                             alignment: center;
                             Tocavel {
                                 rotulo: l.nome + ": " + App.texto(l.situacao) + ". Tocar para mudar";
-                                width: 124px;
+                                width: 142px;
                                 height: 48px;
                                 border-radius: 24px;
                                 clicked => { App.mudar-situacao(l.nome); }
@@ -377,20 +499,20 @@ component Casa inherits VerticalLayout {
                 }
                 if l.tipo == TipoLinha.sugestao: VerticalLayout {
                     padding-top: 8px;
-                    Botao { texto: "+ Pôr em casa: " + l.nome; clicked => { App.por-em-casa(l.nome); } }
+                    Botao { rotulo: "+ Pôr em casa: " + l.nome; texto: "Pôr em casa: " + l.nome; icone: @image-url("icones/mais.svg"); clicked => { App.por-em-casa(l.nome); } }
                 }
             }
-            if App.casa.length == 0: Paragrafo { text: "Sua casa está vazia. Escreva um produto acima para começar."; }
+            if App.casa.length == 0: Vazio { texto: "Sua casa está vazia. Escreva um produto acima para começar."; }
             if App.busca == "": VerticalLayout {
                 padding-top: 24px;
-                Botao { texto: "Guardar ou restaurar cópia"; clicked => { App.abrir-copia(); } }
+                Botao { texto: "Guardar ou restaurar cópia"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
             }
         }
     }
     VerticalLayout {
         padding: 16px;
         padding-top: 8px;
-        Botao { principal: true; texto: "Fazer a ronda"; clicked => { App.comecar-ronda(); } }
+        Botao { principal: true; texto: "Fazer a ronda"; icone: @image-url("icones/ronda.svg"); clicked => { App.comecar-ronda(); } }
     }
 }
 
@@ -407,7 +529,8 @@ component Comprar inherits VerticalLayout {
             }
             Botao {
                 texto: "Pôr";
-                width: 84px;
+                icone: @image-url("icones/mais.svg");
+                width: 108px;
                 clicked => { App.outro-item(outro.text); outro.text = ""; }
             }
         }
@@ -421,7 +544,7 @@ component Comprar inherits VerticalLayout {
             padding-bottom: 16px;
             alignment: start;
             for l in App.comprar: VerticalLayout {
-                if l.tipo == TipoLinha.titulo: Titulo { text: l.nome; }
+                if l.tipo == TipoLinha.titulo: Titulo { texto: l.nome; icone: App.icone(l.nome); }
                 if l.tipo == TipoLinha.item: Tocavel {
                     rotulo: l.nome;
                     accessible-role: checkbox;
@@ -441,29 +564,31 @@ component Comprar inherits VerticalLayout {
                                 border-width: 2px;
                                 border-color: Cor.azul;
                                 background: l.marcado ? Cor.azul : Cor.papel;
-                                if l.marcado: Text { text: "✓"; color: white; font-size: 22px; font-weight: 700; accessible-role: none; }
+                                if l.marcado: Icone { source: @image-url("icones/tem.svg"); cor: Cor.sobre-azul; tamanho: 22px; }
                             }
                         }
                         Text {
-                            text: l.nome;
+                            text: l.nome.to-uppercase();
                             horizontal-stretch: 1;
-                            font-size: 19px;
+                            wrap: word-wrap;
+                            font-size: 17px;
+                            font-weight: 500;
                             color: l.marcado ? Cor.suave : Cor.tinta;
                             vertical-alignment: center;
                             overflow: elide;
                             accessible-role: none;
                         }
-                        if l.marcado: Text { text: "Comprado"; font-size: 16px; color: Cor.suave; vertical-alignment: center; accessible-role: none; }
+                        if l.marcado: Text { text: "COMPRADO"; font-size: 15px; color: Cor.suave; vertical-alignment: center; accessible-role: none; }
                     }
                     Rectangle { y: parent.height - 1px; height: 1px; background: Cor.linha; }
                 }
             }
-            if App.comprar.length == 0: Paragrafo {
-                text: "Nada para comprar. O que você marcar como Acabando ou Acabou aparece aqui.";
+            if App.comprar.length == 0: Vazio {
+                texto: "Nada para comprar. O que você marcar como Acabando ou Acabou aparece aqui.";
             }
             if App.tem-comprados: VerticalLayout {
                 padding-top: 16px;
-                Botao { texto: "Tirar os comprados da lista"; clicked => { App.limpar-comprados(); } }
+                Botao { texto: "Tirar os comprados da lista"; icone: @image-url("icones/tirar.svg"); clicked => { App.limpar-comprados(); } }
             }
         }
     }
@@ -473,6 +598,7 @@ component Comprar inherits VerticalLayout {
         Botao {
             principal: true;
             texto: "Enviar no WhatsApp";
+            icone: @image-url("icones/enviar.svg");
             ativo: App.faltam > 0;
             clicked => { App.enviar-lista(); }
         }
@@ -483,7 +609,7 @@ component PainelFalar inherits VerticalLayout {
     spacing: 14px;
     alignment: start;
     Paragrafo {
-        text: "Toque no microfone do teclado e fale. Se preferir, escreva.";
+        texto: "Toque no microfone do teclado e fale. Se preferir, escreva.";
     }
     campo := Campo {
         varias-linhas: true;
@@ -491,8 +617,8 @@ component PainelFalar inherits VerticalLayout {
         dica: "Exemplo: acabou o arroz e o detergente, comprei leite";
         editado => { App.frase-erro = ""; }
     }
-    if App.frase-erro != "": Paragrafo { text: App.frase-erro; color: Cor.erro; }
-    Botao { principal: true; texto: "Pronto"; clicked => { App.entender(); } }
+    if App.frase-erro != "": Paragrafo { texto: App.frase-erro; cor: Cor.erro; }
+    Botao { principal: true; texto: "Pronto"; icone: @image-url("icones/tem.svg"); clicked => { App.entender(); } }
     init => { campo.focar(); }
 }
 
@@ -503,9 +629,12 @@ component PainelConferir inherits VerticalLayout {
         spacing: 10px;
         height: 52px;
         Text {
-            text: l.nome + (l.marcado ? " (novo)" : "");
+            text: (l.nome + (l.marcado ? " (novo)" : "")).to-uppercase();
+            accessible-label: l.nome + (l.marcado ? " (novo)" : "");
             horizontal-stretch: 1;
-            font-size: 20px;
+            wrap: word-wrap;
+            font-size: 17px;
+            font-weight: 500;
             color: Cor.tinta;
             vertical-alignment: center;
             overflow: elide;
@@ -514,15 +643,15 @@ component PainelConferir inherits VerticalLayout {
             alignment: center;
             Selo {
                 situacao: l.situacao;
-                width: 124px;
+                width: 142px;
                 height: 44px;
                 accessible-role: text;
                 accessible-label: App.texto(l.situacao);
             }
         }
     }
-    Botao { principal: true; texto: "Certo"; clicked => { App.confirmar-frase(); } }
-    Botao { texto: "Corrigir"; clicked => { App.painel = Painel.falar; } }
+    Botao { principal: true; texto: "Certo"; icone: @image-url("icones/tem.svg"); clicked => { App.confirmar-frase(); } }
+    Botao { texto: "Corrigir"; icone: @image-url("icones/voltar.svg"); clicked => { App.painel = Painel.falar; } }
 }
 
 component BotaoSituacao inherits Botao {
@@ -530,6 +659,7 @@ component BotaoSituacao inherits Botao {
     texto: App.texto(situacao);
     cor: App.fundo(situacao);
     tinta: App.tinta(situacao);
+    icone: App.sinal(situacao);
     min-height: 76px;
     clicked => { App.responder-ronda(situacao); }
 }
@@ -539,42 +669,41 @@ component PainelRonda inherits VerticalLayout {
     alignment: start;
     if App.ronda-pos < App.ronda-total: VerticalLayout {
         spacing: 14px;
-        Paragrafo { text: (App.ronda-pos + 1) + " de " + App.ronda-total + " · " + App.ronda-cat; }
-        Text {
-            text: App.ronda-nome;
-            font-size: 34px;
-            font-weight: 700;
-            color: Cor.tinta;
-            wrap: word-wrap;
-            min-height: 90px;
-            vertical-alignment: center;
+        Titulo { antes: 0px; texto: (App.ronda-pos + 1) + " de " + App.ronda-total + " · " + App.ronda-cat; icone: App.icone(App.ronda-cat); }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 112px;
+                height: 112px;
+                border-radius: 56px;
+                background: Cor.azul-claro;
+                Icone { source: App.icone(App.ronda-cat); cor: Cor.sobre-azul-claro; tamanho: 64px; }
+            }
         }
+        Destaque { texto: App.ronda-nome; font-size: 32px; min-height: 60px; horizontal-alignment: center; vertical-alignment: center; }
         BotaoSituacao { situacao: Situacao.tem; }
         BotaoSituacao { situacao: Situacao.acabando; }
         BotaoSituacao { situacao: Situacao.acabou; }
-        if App.ronda-pos > 0: Botao { texto: "Voltar ao anterior"; clicked => { App.voltar-ronda(); } }
+        if App.ronda-pos > 0: Botao { texto: "Voltar ao anterior"; icone: @image-url("icones/voltar.svg"); clicked => { App.voltar-ronda(); } }
     }
     if App.ronda-pos >= App.ronda-total: VerticalLayout {
         spacing: 14px;
-        Text {
-            text: App.ronda-total == 0 ? "Tudo conferido por hoje" : "Ronda feita!";
-            font-size: 30px;
-            font-weight: 700;
-            color: Cor.tinta;
-            wrap: word-wrap;
-        }
+        Image { source: @image-url("desenhos/feita.svg"); height: 170px; image-fit: contain; accessible-role: none; }
+        Destaque { texto: App.ronda-total == 0 ? "Tudo conferido por hoje" : "Ronda feita!"; horizontal-alignment: center; }
         Paragrafo {
-            text: App.faltam == 0 ? "Não falta nada na lista de compras."
+            alinhamento: center;
+            texto: App.faltam == 0 ? "Não falta nada na lista de compras."
                 : App.faltam == 1 ? "1 item na lista de compras."
                 : App.faltam + " itens na lista de compras.";
         }
         Botao {
             principal: true;
             texto: "Ver a lista";
+            icone: @image-url("icones/comprar.svg");
             clicked => { App.tela = Tela.comprar; App.painel = Painel.nenhum; }
         }
-        if App.ronda-mais: Botao { texto: "Conferir mais itens"; clicked => { App.comecar-ronda(); } }
-        if App.ronda-total > 0: Botao { texto: "Voltar ao anterior"; clicked => { App.voltar-ronda(); } }
+        if App.ronda-mais: Botao { texto: "Conferir mais itens"; icone: @image-url("icones/ronda.svg"); clicked => { App.comecar-ronda(); } }
+        if App.ronda-total > 0: Botao { texto: "Voltar ao anterior"; icone: @image-url("icones/voltar.svg"); clicked => { App.voltar-ronda(); } }
     }
 }
 
@@ -587,7 +716,7 @@ component PainelItem inherits VerticalLayout {
         aceito => { App.salvar-item(); }
         editado => { App.item-erro = ""; }
     }
-    if App.item-erro != "": Paragrafo { text: App.item-erro; color: Cor.erro; }
+    if App.item-erro != "": Paragrafo { texto: App.item-erro; cor: Cor.erro; }
     FlexboxLayout {
         spacing: 8px;
         flex-wrap: wrap;
@@ -597,9 +726,10 @@ component PainelItem inherits VerticalLayout {
             clicked => { App.item-cat = i; }
         }
     }
-    Botao { principal: true; texto: "Salvar"; clicked => { App.salvar-item(); } }
+    Botao { principal: true; texto: "Salvar"; icone: @image-url("icones/tem.svg"); clicked => { App.salvar-item(); } }
     Botao {
         texto: "Tirar da casa";
+        icone: @image-url("icones/tirar.svg");
         cor: App.fundo(Situacao.acabou);
         tinta: App.tinta(Situacao.acabou);
         clicked => { App.tirar-item(); }
@@ -611,11 +741,12 @@ component PainelCopia inherits VerticalLayout {
     alignment: start;
     if App.montada: VerticalLayout {
         spacing: 14px;
-        Titulo { text: "Guardar"; height: 24px; }
-        Paragrafo { text: "Copie o texto e cole em uma conversa só sua no WhatsApp. Ele também serve para levar a casa para outro aparelho."; }
+        Titulo { antes: 0px; texto: "Guardar"; icone: @image-url("icones/copiar.svg"); }
+        Paragrafo { texto: "Copie o texto e cole em uma conversa só sua no WhatsApp. Ele também serve para levar a casa para outro aparelho."; }
         Botao {
             principal: true;
             texto: "Copiar minha casa";
+            icone: @image-url("icones/copiar.svg");
             clicked => { texto.select-all(); texto.copy(); App.copiada(); }
         }
         // Só existe para levar o texto à área de transferência.
@@ -628,32 +759,37 @@ component PainelCopia inherits VerticalLayout {
             accessible-role: none;
         }
     }
-    Titulo { text: "Restaurar"; height: 24px; }
-    Paragrafo { text: "Copie o texto que você guardou, volte aqui e toque em Colar." + (App.montada ? " Ele substitui a casa atual." : ""); }
-    Botao { texto: "Colar o texto"; clicked => { App.copia-erro = ""; colada.colar(); } }
+    Titulo { antes: 0px; texto: "Restaurar"; icone: @image-url("icones/desfazer.svg"); }
+    Paragrafo { texto: "Copie o texto que você guardou, volte aqui e toque em Colar." + (App.montada ? " Ele substitui a casa atual." : ""); }
+    Botao { texto: "Colar o texto"; icone: @image-url("icones/mais.svg"); clicked => { App.copia-erro = ""; colada.colar(); } }
     colada := Campo {
         varias-linhas: true;
         text <=> App.copia-colada;
         dica: "O texto aparece aqui";
         editado => { App.copia-erro = ""; }
     }
-    if App.copia-erro != "": Paragrafo { text: App.copia-erro; color: Cor.erro; }
-    Botao { texto: "Restaurar"; ativo: App.copia-colada != ""; clicked => { App.restaurar(); } }
+    if App.copia-erro != "": Paragrafo { texto: App.copia-erro; cor: Cor.erro; }
+    Botao { texto: "Restaurar"; icone: @image-url("icones/desfazer.svg"); ativo: App.copia-colada != ""; clicked => { App.restaurar(); } }
 }
 
 component PainelSobre inherits VerticalLayout {
     spacing: 14px;
     alignment: start;
-    Text { text: "Tem em Casa"; font-size: 26px; font-weight: 700; color: Cor.tinta; }
-    Paragrafo { text: "Versão " + App.versao + ". Mostra o que tem em casa e o que falta comprar. Seus dados ficam só neste aparelho."; }
-    Botao { principal: true; texto: "Ler o guia na internet"; clicked => { App.abrir-site(); } }
+    HorizontalLayout {
+        spacing: 14px;
+        Image { source: @image-url("logo.svg"); width: 72px; height: 72px; accessible-role: none; }
+        Destaque { texto: "Tem em Casa"; horizontal-stretch: 1; vertical-alignment: center; }
+    }
+    Paragrafo { texto: "Versão " + App.versao + ". Mostra o que tem em casa e o que falta comprar. Seus dados ficam só neste aparelho."; }
+    Botao { principal: true; texto: "Ler o guia na internet"; icone: @image-url("icones/guia.svg"); clicked => { App.abrir-site(); } }
     // A licença gratuita do Slint exige este aviso em uma tela "Sobre" fácil de achar.
     AboutSlint { height: 110px; }
-    Paragrafo { text: App.licenca; font-size: 15px; }
+    Paragrafo { texto: App.licenca; maiusculas: false; tamanho: 15px; }
 }
 
 component BotaoBarra inherits Tocavel {
     in property <string> texto;
+    in property <image> icone;
     in property <bool> atual;
     rotulo: texto;
     accessible-role: tab;
@@ -664,12 +800,20 @@ component BotaoBarra inherits Tocavel {
     height: 60px;
     border-radius: 14px;
     background: atual ? Cor.azul-claro : transparent;
-    Text {
-        text: root.texto;
-        color: root.atual ? Cor.azul : Cor.suave;
-        font-size: 18px;
-        font-weight: root.atual ? 700 : 500;
-        accessible-role: none;
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Icone { source: root.icone; cor: root.atual ? Cor.sobre-azul-claro : Cor.suave; }
+        }
+        Text {
+            text: root.texto.to-uppercase();
+            color: root.atual ? Cor.sobre-azul-claro : Cor.suave;
+            font-size: 14px;
+            font-weight: root.atual ? 700 : 600;
+            horizontal-alignment: center;
+            accessible-role: none;
+        }
     }
 }
 
@@ -682,6 +826,7 @@ export component Janela inherits Window {
     preferred-width: 960px;
     preferred-height: 720px;
     default-font-size: 17px;
+    default-font-family: "Jost";
 
     property <bool> larga: root.width >= 820px;
     property <length> rodape: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
@@ -715,21 +860,33 @@ export component Janela inherits Window {
             padding-bottom: root.rodape;
 
             Rectangle {
-                background: Cor.azul;
+                background: Cor.topo;
                 height: 60px;
                 HorizontalLayout {
                     padding-left: 16px;
                     padding-right: 16px;
-                    Text { text: "Tem em Casa"; color: white; font-size: 22px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        Image { source: @image-url("logo.svg"); width: 42px; height: 42px; accessible-role: none; }
+                    }
+                    Text { text: "TEM EM CASA"; accessible-label: "Tem em Casa"; color: white; font-size: 22px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
                     if root.larga && App.montada: VerticalLayout {
                         alignment: center;
-                        Botao { texto: "Falar"; min-height: 44px; width: 120px; clicked => { App.painel = Painel.falar; } }
+                        Botao { texto: "Falar"; icone: @image-url("icones/falar.svg"); min-height: 44px; width: 130px; clicked => { App.painel = Painel.falar; } }
                     }
                     VerticalLayout {
                         alignment: center;
-                        Botao { texto: "Sobre"; cor: Cor.azul; tinta: white; min-height: 44px; width: 96px; clicked => { App.painel = Painel.sobre; } }
+                        Botao { texto: "Sobre"; cor: Cor.topo; tinta: white; min-height: 44px; width: 96px; clicked => { App.painel = Painel.sobre; } }
                     }
                 }
+            }
+
+            if !root.larga && App.tela == Tela.casa && root.virtual-keyboard-size.height == 0: Rectangle {
+                background: Cor.topo;
+                height: 84px;
+                clip: true;
+                Image { source: @image-url("desenhos/topo.svg"); width: 100%; height: 100%; image-fit: cover; vertical-alignment: bottom; accessible-role: none; }
             }
 
             if !App.montada: PrimeiroUso { vertical-stretch: 1; }
@@ -751,10 +908,11 @@ export component Janela inherits Window {
                 HorizontalLayout {
                     padding: 8px;
                     spacing: 8px;
-                    BotaoBarra { texto: "Casa"; atual: App.tela == Tela.casa; clicked => { App.tela = Tela.casa; } }
-                    Botao { principal: true; texto: "Falar"; width: 104px; clicked => { App.painel = Painel.falar; } }
+                    BotaoBarra { texto: "Casa"; icone: @image-url("icones/casa.svg"); atual: App.tela == Tela.casa; clicked => { App.tela = Tela.casa; } }
+                    Botao { principal: true; texto: "Falar"; icone: @image-url("icones/falar.svg"); width: 116px; clicked => { App.painel = Painel.falar; } }
                     BotaoBarra {
                         texto: App.faltam > 0 ? "Comprar (" + App.faltam + ")" : "Comprar";
+                        icone: @image-url("icones/comprar.svg");
                         atual: App.tela == Tela.comprar;
                         clicked => { App.tela = Tela.comprar; }
                     }
@@ -763,7 +921,7 @@ export component Janela inherits Window {
         }
 
         if App.painel != Painel.nenhum: Rectangle {
-            background: #16233a99;
+            background: #040d1fb3;
             TouchArea { } // Segura os toques para não atingirem a tela de trás.
             Rectangle {
                 width: root.larga ? 560px : parent.width;
@@ -776,31 +934,32 @@ export component Janela inherits Window {
                     padding-left: root.safe-area-insets.left;
                     padding-right: root.safe-area-insets.right;
                     padding-bottom: root.rodape;
-                    HorizontalLayout {
-                        padding: 16px;
-                        spacing: 8px;
-                        Text {
-                            text: App.painel == Painel.falar ? "O que acabou? O que chegou?"
-                                : App.painel == Painel.conferir ? "Entendi assim:"
-                                : App.painel == Painel.ronda ? "Ronda da casa"
-                                : App.painel == Painel.item ? "Mudar produto"
-                                : App.painel == Painel.sobre ? "Sobre o app"
-                                : "Cópia da casa";
-                            font-size: 22px;
-                            font-weight: 700;
-                            color: Cor.tinta;
-                            wrap: word-wrap;
-                            horizontal-stretch: 1;
-                            vertical-alignment: center;
+                    Rectangle {
+                        background: Cor.topo;
+                        HorizontalLayout {
+                            padding: 10px;
+                            padding-left: 16px;
+                            spacing: 8px;
+                            Destaque {
+                                texto: App.painel == Painel.falar ? "O que acabou? O que chegou?"
+                                    : App.painel == Painel.conferir ? "Entendi assim:"
+                                    : App.painel == Painel.ronda ? "Ronda da casa"
+                                    : App.painel == Painel.item ? "Mudar produto"
+                                    : App.painel == Painel.sobre ? "Sobre o app"
+                                    : "Cópia da casa";
+                                font-size: 21px;
+                                color: white;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            Botao { texto: "Fechar"; icone: @image-url("icones/acabou.svg"); width: 128px; clicked => { App.painel = Painel.nenhum; } }
                         }
-                        Botao { texto: "Fechar"; width: 104px; clicked => { App.painel = Painel.nenhum; } }
                     }
                     ScrollView {
                         vertical-stretch: 1;
                         content-width: self.visible-width;
                         VerticalLayout {
                             padding: 16px;
-                            padding-top: 0px;
                             alignment: start;
                             if App.painel == Painel.falar: PainelFalar { }
                             if App.painel == Painel.conferir: PainelConferir { }
@@ -825,15 +984,16 @@ export component Janela inherits Window {
                 padding-left: 16px;
                 spacing: 8px;
                 Text {
-                    text: App.aviso;
-                    color: white;
+                    text: App.aviso.to-uppercase();
+                    accessible-label: App.aviso;
+                    color: Cor.papel;
                     font-size: 16px;
                     wrap: word-wrap;
                     overflow: elide;
                     horizontal-stretch: 1;
                     vertical-alignment: center;
                 }
-                if App.pode-desfazer: Botao { texto: "Desfazer"; min-height: 48px; width: 120px; clicked => { App.desfazer(); } }
+                if App.pode-desfazer: Botao { texto: "Desfazer"; icone: @image-url("icones/desfazer.svg"); min-height: 48px; width: 146px; clicked => { App.desfazer(); } }
             }
         }
     }

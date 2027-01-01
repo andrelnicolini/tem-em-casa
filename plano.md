@@ -10,7 +10,9 @@
 | `src/produtos.rs` | Categorias e cerca de 100 produtos, com apelidos ("miojo", "cândida") |
 | `src/regras.rs` | Regras puras, com testes: estados, lista, ronda, frase, cópia |
 | `src/lib.rs` | Liga as regras às telas, grava os dados, entrada do Android |
-| `ui/app.slint` | Telas |
+| `ui/app.slint` | Telas e cores dos modos claro e escuro |
+| `ui/icones/`, `ui/desenhos/`, `ui/logo.svg` | Ícones flat, ilustrações e logo |
+| `ui/fontes/` | Fonte Jost e a licença dela |
 | `android/` | Ícone, licenças de terceiros e o script que as junta |
 | `tests/telas.rs` | Testes que tocam nos botões como uma pessoa |
 

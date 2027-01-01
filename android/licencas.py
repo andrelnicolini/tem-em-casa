@@ -30,6 +30,7 @@ for p in sorted(pacotes, key=lambda p: p["name"]):
     if not arquivos:
         sem_arquivo.append(f'{nome} {p["repository"] or ""}')
 partes = ["O Tem em Casa usa os componentes abaixo. Cada um segue a própria licença."]
+partes.append("Fonte Jost\n\n" + Path("ui/fontes/OFL.txt").read_text(encoding="utf-8").strip())
 partes += ["\n".join(sorted(set(nomes))) + "\n\n" + texto for texto, nomes in textos.values()]
 partes.append("Componentes que não trazem o texto da licença no pacote:\n\n" + "\n".join(sem_arquivo))
 DESTINO.write_text(f"\n\n{'=' * 78}\n\n".join(partes) + "\n", encoding="utf-8", newline="\n")
