@@ -4,30 +4,32 @@ App simples para saber o que tem em casa e o que falta comprar. Sem contar quant
 
 ![As telas do Tem em Casa no celular](imagens/celular.png)
 
-## Como instalar no Windows
+## Como instalar no celular
 
-1. Baixe o arquivo `.msi` na página de [versões](https://github.com/andrelnicolini/tem-em-casa/releases).
-2. Abra o arquivo e siga a tela. Não precisa de senha de administrador.
-3. O Windows pode avisar que não reconhece o app, porque ele ainda não tem assinatura digital paga.
+Precisa de um celular com Android 8 ou mais novo, de 64 bits.
+
+1. No celular, baixe o arquivo `.apk` na página de [versões](https://github.com/andrelnicolini/tem-em-casa/releases).
+2. Abra o arquivo e toque em "Instalar". O Android pede permissão para instalar fora da loja e pode avisar que não conhece o app.
+3. Para atualizar, instale a versão nova por cima. Os dados continuam.
 
 ## Como usar
 
 - **Primeiro uso:** toque nos produtos que você usa e depois em "Montar minha casa".
 - **Casa:** toque em Tem, Acabando ou Acabou para mudar a situação. Toque no nome para corrigir ou tirar o produto.
 - **Comprar:** o que está acabando ou acabou entra sozinho na lista. Marque o que comprou, e o produto volta a "Tem".
-- **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. No Windows, aperte a tecla Windows + H para falar.
+- **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado.
 - **Fazer a ronda:** o app pergunta um produto por vez, começando pelos que estão há mais tempo sem conferir.
 - **Enviar no WhatsApp:** manda a lista como texto comum.
 
 ## Seus dados
 
-- Ficam só no seu aparelho. No Windows, em `%APPDATA%\Tem em Casa`.
-- Continuam lá se você desinstalar o app. Para apagar tudo, apague essa pasta.
+- Ficam no seu aparelho. O app não envia nada. Se o backup do Android estiver ligado, ele pode guardar uma cópia na sua conta Google.
+- Desinstalar o app apaga os dados. Guarde uma cópia antes.
 - Para guardar ou levar para outro aparelho, use "Guardar ou restaurar cópia", no fim da tela Casa.
 
 ## Situação
 
-Testado no Windows 11 de 64 bits e em um celular com Android 15. A versão para Android ainda não está publicada.
+Só para Android, testado em um celular com Android 15. A versão 0.1.0, para Windows, não recebe mais atualizações.
 
 ## Para quem programa
 

@@ -17,7 +17,6 @@ export struct Grupo { nome: string, opcoes: [Opcao] }
 
 export global App {
     in property <bool> montada;
-    in property <bool> celular;
     in-out property <Tela> tela;
     in-out property <Painel> painel;
 
@@ -484,9 +483,7 @@ component PainelFalar inherits VerticalLayout {
     spacing: 14px;
     alignment: start;
     Paragrafo {
-        text: App.celular
-            ? "Toque no microfone do teclado e fale. Se preferir, escreva."
-            : "Aperte a tecla Windows + H e fale. Se preferir, escreva.";
+        text: "Toque no microfone do teclado e fale. Se preferir, escreva.";
     }
     campo := Campo {
         varias-linhas: true;
@@ -691,9 +688,9 @@ export component Janela inherits Window {
 
     raiz := FocusScope {
         focus-on-click: false;
-        // Botão "voltar" do celular e Esc no notebook.
+        // Botão "voltar" do celular.
         key-pressed(e) => {
-            if (e.text == Key.Back || e.text == Key.Escape) {
+            if (e.text == Key.Back) {
                 if (App.painel != Painel.nenhum) {
                     App.painel = Painel.nenhum;
                     return accept;

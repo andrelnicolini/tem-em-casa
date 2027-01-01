@@ -223,7 +223,7 @@ fn copia_errada_nao_apaga_e_copia_certa_restaura() {
 }
 
 #[test]
-fn copiar_colar_e_esc_pelo_teclado() {
+fn copiar_e_colar() {
     init_no_event_loop();
     let pasta = Pasta::nova("teclado");
     let j = casa_com(&pasta, &["Arroz"]);
@@ -243,7 +243,7 @@ fn copiar_colar_e_esc_pelo_teclado() {
     tocar(&j, "Colar o texto");
     assert!(app.get_copia_colada().contains("Arroz | Mercearia | Tem"));
 
-    j.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Escape.into() });
+    voltar(&j);
     assert_eq!(app.get_painel(), Painel::Nenhum);
 }
 
@@ -320,11 +320,11 @@ fn sobre_mostra_versao_e_licenca() {
 }
 
 #[test]
-fn duas_colunas_no_notebook() {
+fn duas_colunas_com_o_celular_deitado() {
     init_no_event_loop();
     let pasta = Pasta::nova("larga");
     let j = casa_com(&pasta, &["Arroz"]);
     assert!(!existe(&j, "Enviar no WhatsApp"));
-    j.window().set_size(LogicalSize::new(1100., 720.));
+    j.window().set_size(LogicalSize::new(1000., 440.));
     assert!(existe(&j, "Fazer a ronda") && existe(&j, "Enviar no WhatsApp"));
 }

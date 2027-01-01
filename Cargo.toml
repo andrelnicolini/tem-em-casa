@@ -13,7 +13,7 @@ crate-type = ["lib", "cdylib"]
 
 [dependencies]
 slint = { version = "1.19", features = ["backend-android-activity-06"] }
-# A mesma que o Slint usa no notebook. No Android, ele ainda não abre links sozinho.
+# No Android, o Slint ainda não abre links sozinho.
 webbrowser = "1.2"
 
 [build-dependencies]
@@ -35,6 +35,7 @@ strip = true
 package = "br.com.tememcasa"
 build_targets = ["aarch64-linux-android"]
 resources = "android/res"
+assets = "android/assets"
 
 [package.metadata.android.sdk]
 min_sdk_version = 26

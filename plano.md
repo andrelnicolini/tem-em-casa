@@ -1,7 +1,7 @@
 # Plano da primeira versão
 
 **Base:** [escopo confirmado](escopo-app.md) em 01/01/2027.
-**Técnica:** Rust + Slint 1.19, um só código para Windows e Android. A única outra biblioteca é a `webbrowser`, que abre o WhatsApp e já é usada pelo próprio Slint.
+**Técnica:** Rust + Slint 1.19, só para Android desde a versão 0.1.1. A única outra biblioteca é a `webbrowser`, que abre o WhatsApp.
 
 ## Arquivos
 
@@ -10,9 +10,8 @@
 | `src/produtos.rs` | Categorias e cerca de 100 produtos, com apelidos ("miojo", "cândida") |
 | `src/regras.rs` | Regras puras, com testes: estados, lista, ronda, frase, cópia |
 | `src/lib.rs` | Liga as regras às telas, grava os dados, entrada do Android |
-| `src/main.rs` | Entrada do notebook |
 | `ui/app.slint` | Telas |
-| `instalador/` | Receita do `.msi` e script que o gera, com as licenças de terceiros |
+| `android/` | Ícone, licenças de terceiros e o script que as junta |
 | `tests/telas.rs` | Testes que tocam nos botões como uma pessoa |
 
 ## Decisões
@@ -39,8 +38,7 @@
 O caminho desta pasta é longo demais para o Windows. Se a compilação falhar por isso, defina `CARGO_TARGET_DIR` com uma pasta curta, como `C:\tec`.
 
 - Testes: `cargo test`
-- Notebook: `cargo build --release`
-- Instalador: `python instalador/gerar.py <pasta do WiX 3.14> <tem-em-casa.exe> <saida.msi>`, depois do passo anterior
+- Licenças de terceiros, quando uma biblioteca mudar: `python android/licencas.py`
 - Android: `cargo apk build --lib --release`, com `CARGO_APK_RELEASE_KEYSTORE` e `CARGO_APK_RELEASE_KEYSTORE_PASSWORD` apontando para a chave de assinatura
 
-O APK gerado até aqui usa a chave de teste deste computador. Para a loja é preciso uma chave própria, guardada com cuidado: sem ela não dá para atualizar o app. Falta também incluir no APK as licenças de terceiros, como já acontece no `.msi`.
+As versões publicadas usam uma chave de assinatura própria, que fica fora do projeto. Sem ela não dá para atualizar o app.

@@ -543,7 +543,6 @@ pub fn montar(pasta: &Path) -> Result<Janela, slint::PlatformError> {
     });
     app.set_versao(env!("CARGO_PKG_VERSION").into());
     app.set_licenca(include_str!("../LICENSE").trim().into());
-    app.set_celular(cfg!(target_os = "android"));
     app.set_casa(c.linhas_casa.clone().into());
     app.set_comprar(c.linhas_comprar.clone().into());
     let categorias: Vec<SharedString> = CATALOGO.iter().map(|(cat, _)| (*cat).into()).collect();

@@ -65,21 +65,21 @@ A escolha inicial dos produtos aparece uma única vez. A ronda e a confirmação
 
 ## Como construir
 
-**Decisão sua, em 01/01/2027:** aplicativo nativo em **Rust + Slint**, para celular e notebook. Detalhes no [plano](plano.md).
+**Decisão sua, em 01/01/2027:** aplicativo nativo em **Rust + Slint**, para celular e notebook. No mesmo dia, depois da versão 0.1.0, você decidiu ficar só com o **Android**. Detalhes no [plano](plano.md).
 
 | Caminho | A favor | Contra |
 |---|---|---|
-| **Nativo em Rust + Slint (escolhido)** | Um só código para celular e notebook. Rápido, funciona sem internet, pode ir para a loja | Precisa instalar. iPhone exige um Mac para gerar. A voz passa pelo teclado |
+| **Nativo em Rust + Slint (escolhido)** | Rápido, funciona sem internet, pode ir para a loja | Precisa instalar. iPhone exige um Mac para gerar. A voz passa pelo teclado |
 | App que abre por um link | Nada para instalar, serve para iPhone | Não aparece na loja |
 | Robô no WhatsApp | Nada para instalar | Ruim para ver a casa inteira. Depende de servidor |
 
-No celular aparece uma tela por vez. No notebook, **Casa** e **Comprar** ficam lado a lado.
+Aparece uma tela por vez. Com o celular deitado, **Casa** e **Comprar** ficam lado a lado.
 
 ## Riscos conhecidos
 
-- **Voz:** o Slint não tem reconhecimento de voz próprio. Nesta versão a pessoa dita pelo microfone do teclado do celular, ou com Windows + H no notebook. O app entende a frase e pede confirmação.
+- **Voz:** o Slint não tem reconhecimento de voz próprio. Nesta versão a pessoa dita pelo microfone do teclado do celular. O app entende a frase e pede confirmação.
 - **Perda do aparelho:** sem conta, os dados dependem da cópia. O app lembra de guardá-la.
-- **Celular e notebook não conversam sozinhos:** cada um tem a sua casa. A cópia leva os dados de um para o outro.
+- **Dois aparelhos não conversam sozinhos:** cada um tem a sua casa. A cópia leva os dados de um para o outro.
 - **Licença do Slint:** o uso gratuito exige mostrar o aviso "Made with Slint" no app. Ele fica na tela "Sobre".
 
 ## Como saber se deu certo
