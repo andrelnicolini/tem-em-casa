@@ -1,0 +1,49 @@
+[package]
+name = "tem-em-casa"
+version = "0.1.0"
+edition = "2024"
+description = "O que tem em casa e o que falta comprar, sem contar quantidades"
+repository = "https://github.com/andrelnicolini/tem-em-casa"
+license-file = "LICENSE"
+publish = false
+
+[lib]
+name = "tem_em_casa"
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+slint = { version = "1.19", features = ["backend-android-activity-06"] }
+# A mesma que o Slint usa no notebook. No Android, ele ainda não abre links sozinho.
+webbrowser = "1.2"
+
+[build-dependencies]
+slint-build = "1.19"
+
+# Versão exata: é uma parte interna do Slint.
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+
+[package.metadata.android]
+package = "br.com.tememcasa"
+build_targets = ["aarch64-linux-android"]
+resources = "android/res"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 35
+
+[package.metadata.android.application]
+label = "Tem em Casa"
+icon = "@mipmap/icone"
+
+# Sem isto, girar a tela ou mudar o tamanho da letra fecharia e abriria o app.
+[package.metadata.android.application.activity]
+config_changes = "orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|fontScale|uiMode|locale|layoutDirection"
