@@ -16,7 +16,7 @@ Precisa de um celular com Android 8 ou mais novo, de 64 bits.
 
 - **Primeiro uso:** toque nos produtos que você usa e depois em "Montar minha casa".
 - **Casa:** toque em Tem, Acabando ou Acabou para mudar a situação. Toque no nome para corrigir ou tirar o produto.
-- **Comprar:** o que está acabando ou acabou entra sozinho na lista. Marque o que comprou, e o produto volta a "Tem".
+- **Comprar:** o que está acabando ou acabou entra sozinho na lista, separado pelas seções do mercado. Marque o que comprou, e o produto volta a "Tem".
 - **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado.
 - **Conferir a casa:** o app pergunta um produto por vez, começando pelos que estão há mais tempo sem conferir.
 - **Enviar no WhatsApp:** manda a lista como texto comum.
@@ -25,7 +25,7 @@ Precisa de um celular com Android 8 ou mais novo, de 64 bits.
 
 - Ficam no seu aparelho. O app não envia nada. Se o backup do Android estiver ligado, ele pode guardar uma cópia na sua conta Google.
 - Desinstalar o app apaga os dados. Guarde uma cópia antes.
-- Para guardar ou levar para outro aparelho, use "Guardar ou restaurar cópia", na tela Sobre.
+- Para guardar ou levar para outro aparelho, use "Cópia da casa", na tela Sobre.
 
 ## Situação
 

@@ -106,10 +106,14 @@ pub fn marcar(itens: &mut Vec<Item>, nome: &str, cat: &'static str, estado: Esta
     }
 }
 
-pub fn com_estado(itens: &[Item], estado: Estado) -> Vec<&Item> {
-    let mut lista: Vec<_> = itens.iter().filter(|i| i.estado == estado).collect();
-    lista.sort_by_key(|i| normalizar(&i.nome));
-    lista
+/// Os itens escolhidos, na ordem das seções do catálogo. Seção sem item não aparece.
+pub fn por_secao(itens: &[Item], escolher: impl Fn(&Item) -> bool) -> Vec<(&'static str, Vec<&Item>)> {
+    let secao = |cat| {
+        let mut grupo: Vec<_> = itens.iter().filter(|i| i.cat == cat && escolher(i)).collect();
+        grupo.sort_by_key(|i| normalizar(&i.nome));
+        (cat, grupo)
+    };
+    CATALOGO.iter().map(|(cat, _)| secao(*cat)).filter(|(_, grupo)| !grupo.is_empty()).collect()
 }
 
 /// Nomes dos itens a perguntar: os que estão há mais tempo sem confirmação.
@@ -124,13 +128,10 @@ pub fn ronda(itens: &[Item], agora: u64) -> Vec<String> {
 
 pub fn texto_da_lista(itens: &[Item]) -> String {
     let mut texto = "*Lista de compras*".to_string();
-    for estado in [Estado::Acabou, Estado::Acabando] {
-        let grupo = com_estado(itens, estado);
-        if !grupo.is_empty() {
-            texto += &format!("\n\n*{}*", estado.nome());
-            for i in grupo {
-                texto += &format!("\n- {}", i.nome);
-            }
+    for (cat, grupo) in por_secao(itens, |i| i.estado != Estado::Tem) {
+        texto += &format!("\n\n*{cat}*");
+        for i in grupo {
+            texto += &format!("\n- {}{}", i.nome, if i.estado == Estado::Acabando { " (acabando)" } else { "" });
         }
     }
     texto
@@ -420,7 +421,7 @@ mod testes {
         let mut itens = casa(&["Arroz", "Café", "Leite"]);
         marcar(&mut itens, "Café", OUTROS, Acabando, AGORA);
         marcar(&mut itens, "Leite", OUTROS, Acabou, AGORA);
-        assert_eq!(texto_da_lista(&itens), "*Lista de compras*\n\n*Acabou*\n- Leite\n\n*Acabando*\n- Café");
+        assert_eq!(texto_da_lista(&itens), "*Lista de compras*\n\n*Mercearia*\n- Café (acabando)\n\n*Geladeira e carnes*\n- Leite");
     }
 
     #[test]

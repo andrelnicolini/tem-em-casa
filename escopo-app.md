@@ -22,14 +22,14 @@ São duas telas fixas, sem menu lateral.
 
 ```
 ┌─────────────────────────┐   ┌─────────────────────────┐
-│  Minha casa             │   │  Comprar            (6) │
+│  Minha casa             │   │  Comprar            (3) │
 │  [ buscar...          ] │   │                         │
-│                         │   │  ACABOU                 │
+│                         │   │  MERCEARIA              │
 │  MERCEARIA              │   │  [ ] Arroz              │
-│  Arroz        ● Acabou  │   │  [ ] Detergente         │
+│  Arroz        ● Acabou  │   │  [ ] Café    ● Acabando │
 │  Feijão       ● Tem     │   │                         │
-│  Café         ● Acabando│   │  ACABANDO               │
-│                         │   │  [ ] Café               │
+│  Café         ● Acabando│   │  LIMPEZA                │
+│                         │   │  [ ] Detergente         │
 │  LIMPEZA                │   │                         │
 │  Detergente   ● Acabou  │   │  [+ outro item]         │
 │                         │   │                         │
@@ -45,12 +45,12 @@ A escolha inicial dos produtos aparece uma única vez. "Conferir a casa" e a con
 
 - Item **Acabando** ou **Acabou** entra sozinho na lista de compras.
 - Item marcado como comprado volta sozinho para **Tem**. Por isso a compra já atualiza a casa, mesmo sem nota fiscal.
-- Toda mudança pode ser desfeita com um botão "Desfazer".
+- Tocar de novo corrige a situação de um produto. As outras mudanças na casa têm o botão "Desfazer".
 - A cor nunca é o único sinal: o estado também aparece escrito. Letras e botões são grandes.
-- A lista vai para o WhatsApp como texto comum. Quem recebe não precisa do app.
+- A lista de compras segue as seções do mercado e mostra um selo no que está só acabando. Ela vai para o WhatsApp como texto comum. Quem recebe não precisa do app.
 - Funciona sem internet. Ditar pelo teclado pode depender dela.
 - Não pede cadastro, e-mail nem senha. Os dados da casa ficam no aparelho.
-- "Guardar ou restaurar cópia", na tela Sobre, transforma a casa em um texto, que a pessoa copia e cola numa conversa do WhatsApp. Para restaurar, basta colar de volta no app.
+- "Cópia da casa", na tela Sobre, transforma a casa em um texto, que a pessoa copia e cola numa conversa do WhatsApp. Para restaurar, basta colar de volta no app.
 
 ## O que fica fora da primeira versão
 

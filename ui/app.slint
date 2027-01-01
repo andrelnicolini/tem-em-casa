@@ -102,7 +102,7 @@ export global App {
     public pure function sinal(s: Situacao) -> image {
         s == Situacao.tem ? @image-url("icones/tem.svg") : s == Situacao.acabando ? @image-url("icones/acabando.svg") : @image-url("icones/acabou.svg")
     }
-    /// Ícone de uma tarja: a categoria, na Casa, ou a situação, em Comprar.
+    /// Ícone da tarja de cada seção.
     public pure function icone(titulo: string) -> image {
         titulo == "Mercearia" ? @image-url("icones/mercearia.svg")
             : titulo == "Geladeira e carnes" ? @image-url("icones/geladeira.svg")
@@ -111,8 +111,6 @@ export global App {
             : titulo == "Higiene" ? @image-url("icones/higiene.svg")
             : titulo == "Bebê" ? @image-url("icones/bebe.svg")
             : titulo == "Pets" ? @image-url("icones/pets.svg")
-            : titulo == "Acabando" ? @image-url("icones/acabando.svg")
-            : titulo == "Acabou" ? @image-url("icones/acabou.svg")
             : @image-url("icones/outros.svg")
     }
 }
@@ -542,7 +540,7 @@ component Comprar inherits VerticalLayout {
             for l in App.comprar: VerticalLayout {
                 if l.tipo == TipoLinha.titulo: Titulo { texto: l.nome; icone: App.icone(l.nome); }
                 if l.tipo == TipoLinha.item: Tocavel {
-                    rotulo: l.nome;
+                    rotulo: l.nome + (l.situacao == Situacao.acabando ? ", acabando" : "");
                     accessible-role: checkbox;
                     accessible-checkable: true;
                     accessible-checked: l.marcado;
@@ -550,7 +548,7 @@ component Comprar inherits VerticalLayout {
                     border-radius: 8px;
                     clicked => { App.marcar-comprado(l.nome); }
                     HorizontalLayout {
-                        spacing: 14px;
+                        spacing: 10px;
                         VerticalLayout {
                             alignment: center;
                             Rectangle {
@@ -574,6 +572,10 @@ component Comprar inherits VerticalLayout {
                             overflow: elide;
                             accessible-role: none;
                         }
+                        if l.situacao == Situacao.acabando: VerticalLayout {
+                            alignment: center;
+                            Selo { situacao: l.situacao; width: 126px; height: 36px; }
+                        }
                         if l.marcado: Text { text: "COMPRADO"; font-size: 15px; color: Cor.suave; vertical-alignment: center; accessible-role: none; }
                     }
                     Rectangle { y: parent.height - 1px; height: 1px; background: Cor.linha; }
@@ -584,7 +586,7 @@ component Comprar inherits VerticalLayout {
             }
             if App.tem-comprados: VerticalLayout {
                 padding-top: 16px;
-                Botao { texto: "Tirar os comprados da lista"; icone: @image-url("icones/tirar.svg"); clicked => { App.limpar-comprados(); } }
+                Botao { texto: "Tirar os comprados"; icone: @image-url("icones/tirar.svg"); clicked => { App.limpar-comprados(); } }
             }
         }
     }
@@ -777,7 +779,7 @@ component PainelSobre inherits VerticalLayout {
         Destaque { texto: "Tem em Casa"; horizontal-stretch: 1; vertical-alignment: center; }
     }
     Paragrafo { texto: "Versão " + App.versao + ". Mostra o que tem em casa e o que falta comprar. Seus dados ficam só neste aparelho."; }
-    Botao { texto: "Guardar ou restaurar cópia"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
+    Botao { texto: "Cópia da casa"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
     Botao { texto: "Ler o guia na internet"; icone: @image-url("icones/guia.svg"); clicked => { App.abrir-site(); } }
     // A licença gratuita do Slint exige este aviso em uma tela "Sobre" fácil de achar.
     AboutSlint { height: 110px; }

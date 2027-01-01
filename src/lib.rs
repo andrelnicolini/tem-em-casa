@@ -171,19 +171,11 @@ impl Controle {
 
         let mut compras = vec![];
         let mut faltam = 0;
-        for grupo in [Estado::Acabou, Estado::Acabando] {
-            let mut itens: Vec<_> = casa
-                .itens
-                .iter()
-                .map(|i| (i, comprados.get(&chave(&i.nome))))
-                .filter(|(i, antes)| *antes.unwrap_or(&i.estado) == grupo)
-                .collect();
-            itens.sort_by_key(|(i, _)| normalizar(&i.nome));
-            if !itens.is_empty() {
-                compras.push(linha(TipoLinha::Titulo, grupo.nome(), grupo, false));
-            }
-            faltam += itens.iter().filter(|(_, antes)| antes.is_none()).count();
-            compras.extend(itens.iter().map(|(i, antes)| linha(TipoLinha::Item, &i.nome, i.estado, antes.is_some())));
+        let comprado = |i: &Item| comprados.contains_key(&chave(&i.nome));
+        for (cat, grupo) in regras::por_secao(&casa.itens, |i| i.estado != Estado::Tem || comprado(i)) {
+            compras.push(linha(TipoLinha::Titulo, cat, Estado::Tem, false));
+            faltam += grupo.iter().filter(|i| !comprado(i)).count();
+            compras.extend(grupo.iter().map(|i| linha(TipoLinha::Item, &i.nome, i.estado, comprado(i))));
         }
         atualizar(&self.linhas_comprar, compras);
 
@@ -249,13 +241,12 @@ impl Controle {
     // Casa
 
     fn mudar_situacao(&self, nome: SharedString) {
-        let atual = self.dados.borrow().casa.itens.iter().find(|i| i.nome == *nome).cloned();
-        if let Some(item) = atual {
-            let estado = item.estado.proximo();
-            self.mudar(&format!("{}: {}", item.nome, estado.nome()), |itens| {
-                regras::marcar(itens, &item.nome, item.cat, estado, agora());
-            });
-        }
+        self.mudar_sem_desfazer(|d| {
+            if let Some(i) = regras::posicao(&d.casa.itens, &nome) {
+                let item = &mut d.casa.itens[i];
+                (item.estado, item.visto) = (item.estado.proximo(), agora());
+            }
+        });
     }
 
     fn por_em_casa(&self, nome: SharedString) {
@@ -475,12 +466,8 @@ fn linhas_da_casa(itens: &[Item], busca: &str) -> Vec<Linha> {
     let procurado = normalizar(busca);
     let bate = |nome: &str| normalizar(nome).contains(&procurado);
     let mut linhas = vec![];
-    for (cat, _) in CATALOGO {
-        let mut grupo: Vec<_> = itens.iter().filter(|i| i.cat == *cat && bate(&i.nome)).collect();
-        grupo.sort_by_key(|i| normalizar(&i.nome));
-        if !grupo.is_empty() {
-            linhas.push(linha(TipoLinha::Titulo, cat, Estado::Tem, false));
-        }
+    for (cat, grupo) in regras::por_secao(itens, |i| bate(&i.nome)) {
+        linhas.push(linha(TipoLinha::Titulo, cat, Estado::Tem, false));
         linhas.extend(grupo.iter().map(|i| linha(TipoLinha::Item, &i.nome, i.estado, false)));
     }
     if !procurado.is_empty() {

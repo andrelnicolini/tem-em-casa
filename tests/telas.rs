@@ -73,7 +73,7 @@ fn casa_com(pasta: &Pasta, produtos: &[&str]) -> Janela {
 }
 
 #[test]
-fn primeiro_uso_estados_e_desfazer() {
+fn primeiro_uso_e_estados() {
     init_no_event_loop();
     let pasta = Pasta::nova("primeiro");
     let j = casa_com(&pasta, &["Arroz", "Café", "Leite"]);
@@ -84,8 +84,10 @@ fn primeiro_uso_estados_e_desfazer() {
     assert_eq!(lista(&j), [("Arroz".into(), false)]);
     assert!(pasta.gravado().contains("Arroz | Mercearia | Acabou"));
 
-    tocar(&j, "Desfazer");
-    assert!(existe(&j, "Arroz: Acabando. Tocar para mudar"));
+    // Tocar de novo já corrige: nenhum aviso cobre os próximos produtos.
+    assert_eq!(j.global::<App>().get_aviso(), "");
+    tocar(&j, "Arroz: Acabou. Tocar para mudar");
+    tocar(&j, "Arroz: Tem. Tocar para mudar");
 
     // Fechar e abrir de novo mantém a casa.
     drop(j);
@@ -100,7 +102,7 @@ fn comprado_fica_visivel_e_pode_ser_desmarcado() {
     tocar(&j, "Leite: Tem. Tocar para mudar");
     tocar(&j, "Comprar (1)");
 
-    tocar(&j, "Leite");
+    tocar(&j, "Leite, acabando");
     assert_eq!(lista(&j), [("Leite".into(), true)]);
     assert!(pasta.gravado().contains("Leite | Geladeira e carnes | Tem"));
 
@@ -108,13 +110,33 @@ fn comprado_fica_visivel_e_pode_ser_desmarcado() {
     assert_eq!(lista(&j), [("Leite".into(), false)]);
     assert!(pasta.gravado().contains("Leite | Geladeira e carnes | Acabando"));
 
-    tocar(&j, "Leite");
-    tocar(&j, "Tirar os comprados da lista");
+    tocar(&j, "Leite, acabando");
+    tocar(&j, "Tirar os comprados");
     assert_eq!(lista(&j), []);
 
     j.global::<App>().invoke_outro_item("vela".into());
     j.global::<App>().invoke_outro_item("  ".into());
     assert_eq!(lista(&j), [("Vela".into(), false)]);
+}
+
+#[test]
+fn lista_separada_por_secao_do_mercado() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("secoes");
+    let j = casa_com(&pasta, &["Arroz", "Café", "Alface", "Detergente"]);
+    let app = j.global::<App>();
+    for (p, toques) in [("Detergente", 2), ("Café", 1), ("Arroz", 2), ("Alface", 2)] {
+        (0..toques).for_each(|_| app.invoke_mudar_situacao(p.into()));
+    }
+    let nomes = || app.get_comprar().iter().map(|l| l.nome.to_string()).collect::<Vec<_>>();
+    let esperado = ["Mercearia", "Arroz", "Café", "Frutas e verduras", "Alface", "Limpeza", "Detergente"];
+    assert_eq!(nomes(), esperado);
+
+    // O comprado continua no mesmo lugar.
+    tocar(&j, "Comprar (4)");
+    tocar(&j, "Café, acabando");
+    assert_eq!(nomes(), esperado);
+    assert_eq!(app.get_faltam(), 3);
 }
 
 #[test]
@@ -197,6 +219,9 @@ fn busca_acrescenta_renomeia_e_tira() {
     tocar(&j, "Salvar");
     tocar(&j, "Vela grande. Mudar nome ou tirar da casa");
     tocar(&j, "Tirar da casa");
+    tocar(&j, "Desfazer");
+    tocar(&j, "Vela grande. Mudar nome ou tirar da casa");
+    tocar(&j, "Tirar da casa");
     assert!(!pasta.gravado().contains("Vela"));
 }
 
@@ -228,9 +253,9 @@ fn copiar_e_colar() {
     let pasta = Pasta::nova("teclado");
     let j = casa_com(&pasta, &["Arroz"]);
     let app = j.global::<App>();
-    assert!(!existe(&j, "Guardar ou restaurar cópia"));
+    assert!(!existe(&j, "Cópia da casa"));
     tocar(&j, "Sobre");
-    tocar(&j, "Guardar ou restaurar cópia");
+    tocar(&j, "Cópia da casa");
     tocar(&j, "Copiar minha casa");
 
     tocar_no_campo(&j, "O texto aparece aqui");
