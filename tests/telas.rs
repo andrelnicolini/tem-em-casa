@@ -43,6 +43,21 @@ fn tocar(j: &Janela, rotulo: &str) {
     alvo.unwrap_or_else(|| panic!("não achei \"{rotulo}\" na tela")).invoke_accessible_default_action();
 }
 
+/// Toque de verdade, que leva o cursor para o campo.
+fn tocar_no_campo(j: &Janela, dica: &str) {
+    let campo = ElementHandle::find_by_accessible_label(j, dica).next().unwrap();
+    let (p, t) = (campo.absolute_position(), campo.size());
+    let position = slint::LogicalPosition::new(p.x + t.width / 2., p.y + t.height / 2.);
+    let button = PointerEventButton::Left;
+    j.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+    j.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+}
+
+fn voltar(j: &Janela) {
+    j.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Back.into() });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+}
+
 fn lista(j: &Janela) -> Vec<(String, bool)> {
     let itens = j.global::<App>().get_comprar();
     itens.iter().filter(|l| l.tipo == TipoLinha::Item).map(|l| (l.nome.to_string(), l.marcado)).collect()
@@ -216,12 +231,7 @@ fn copiar_colar_e_esc_pelo_teclado() {
     app.invoke_abrir_copia();
     tocar(&j, "Copiar minha casa");
 
-    let campo = ElementHandle::find_by_accessible_label(&j, "Clique aqui e aperte Ctrl + V").next().unwrap();
-    let (p, t) = (campo.absolute_position(), campo.size());
-    let position = slint::LogicalPosition::new(p.x + t.width / 2., p.y + t.height / 2.);
-    let button = PointerEventButton::Left;
-    j.window().dispatch_event(WindowEvent::PointerPressed { position, button });
-    j.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+    tocar_no_campo(&j, "O texto aparece aqui");
     let ctrl: slint::SharedString = Key::Control.into();
     j.window().dispatch_event(WindowEvent::KeyPressed { text: ctrl.clone() });
     j.window().dispatch_event(WindowEvent::KeyPressed { text: "v".into() });
@@ -229,7 +239,40 @@ fn copiar_colar_e_esc_pelo_teclado() {
     j.window().dispatch_event(WindowEvent::KeyReleased { text: ctrl });
     assert!(app.get_copia_colada().contains("Arroz | Mercearia | Tem"));
 
+    app.set_copia_colada("".into());
+    tocar(&j, "Colar o texto");
+    assert!(app.get_copia_colada().contains("Arroz | Mercearia | Tem"));
+
     j.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Escape.into() });
+    assert_eq!(app.get_painel(), Painel::Nenhum);
+}
+
+#[test]
+fn voltar_fecha_o_painel_mesmo_depois_de_escrever() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("voltar");
+    let j = casa_com(&pasta, &["Arroz"]);
+    let app = j.global::<App>();
+    let esperar = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+
+    // O campo com o cursor some ao trocar de tela.
+    tocar(&j, "Comprar");
+    esperar();
+    tocar_no_campo(&j, "Outro item");
+    tocar(&j, "Casa");
+    esperar();
+    tocar(&j, "Arroz. Mudar nome ou tirar da casa");
+    esperar();
+    voltar(&j);
+    assert_eq!(app.get_painel(), Painel::Nenhum);
+
+    // O campo da frase some ao passar para a conferência.
+    tocar(&j, "Falar");
+    esperar();
+    app.set_frase("acabou o arroz".into());
+    tocar(&j, "Pronto");
+    esperar();
+    voltar(&j);
     assert_eq!(app.get_painel(), Painel::Nenhum);
 }
 

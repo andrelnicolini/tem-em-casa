@@ -27,7 +27,7 @@ App simples para saber o que tem em casa e o que falta comprar. Sem contar quant
 
 ## Situação
 
-Versão 0.1.0. Testada no Windows 11 de 64 bits. A versão para Android já é gerada pelo mesmo código, mas ainda não foi testada em um aparelho.
+Testado no Windows 11 de 64 bits e em um celular com Android 15. A versão para Android ainda não está publicada.
 
 ## Para quem programa
 

@@ -192,6 +192,7 @@ component Campo inherits Rectangle {
     callback aceito();
     callback editado();
     public function focar() { entrada.focus(); }
+    public function colar() { entrada.select-all(); entrada.paste(); }
     height: varias-linhas ? 120px : 56px;
     border-radius: 14px;
     border-width: entrada.has-focus ? 3px : 1px;
@@ -631,11 +632,12 @@ component PainelCopia inherits VerticalLayout {
         }
     }
     Titulo { text: "Restaurar"; height: 24px; }
-    Paragrafo { text: App.montada ? "Cole aqui o texto guardado. Ele substitui a casa atual." : "Cole aqui o texto que você guardou."; }
-    Campo {
+    Paragrafo { text: "Copie o texto que você guardou, volte aqui e toque em Colar." + (App.montada ? " Ele substitui a casa atual." : ""); }
+    Botao { texto: "Colar o texto"; clicked => { App.copia-erro = ""; colada.colar(); } }
+    colada := Campo {
         varias-linhas: true;
         text <=> App.copia-colada;
-        dica: App.celular ? "Segure o dedo aqui para colar" : "Clique aqui e aperte Ctrl + V";
+        dica: "O texto aparece aqui";
         editado => { App.copia-erro = ""; }
     }
     if App.copia-erro != "": Paragrafo { text: App.copia-erro; color: Cor.erro; }
@@ -818,7 +820,7 @@ export component Janela inherits Window {
         if App.aviso != "": Rectangle {
             width: min(parent.width - 32px, 520px);
             height: 64px;
-            y: parent.height - self.height - root.rodape - (root.larga ? 96px : 166px);
+            y: parent.height - self.height - root.rodape - (App.painel != Painel.nenhum ? 16px : root.larga ? 96px : 166px);
             border-radius: 14px;
             background: Cor.tinta;
             HorizontalLayout {
@@ -848,6 +850,11 @@ export component Janela inherits Window {
     changed aviso-numero => { sumir.restart(); }
 
     property <Painel> painel: App.painel;
-    changed painel => { if (painel == Painel.nenhum) { raiz.focus(); } }
+    property <Tela> tela: App.tela;
+    // Um campo que some leva o foco junto, e o "voltar" passaria a fechar o app. O painel Falar já põe o foco no campo dele.
+    function recuperar-foco() { if (App.painel != Painel.falar) { raiz.focus(); } }
+    changed painel => { recuperar-foco(); }
+    changed tela => { recuperar-foco(); }
+    changed larga => { recuperar-foco(); }
     init => { raiz.focus(); }
 }
