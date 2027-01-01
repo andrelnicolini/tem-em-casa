@@ -150,7 +150,7 @@ fn ronda_responde_volta_e_termina() {
     let pasta = Pasta::nova("ronda");
     let j = casa_com(&pasta, &["Arroz", "Café"]);
     let app = j.global::<App>();
-    tocar(&j, "Fazer a ronda");
+    tocar(&j, "Conferir a casa");
     assert_eq!((app.get_ronda_nome().as_str(), app.get_ronda_total()), ("Arroz", 2));
 
     tocar(&j, "Acabou");
@@ -228,7 +228,9 @@ fn copiar_e_colar() {
     let pasta = Pasta::nova("teclado");
     let j = casa_com(&pasta, &["Arroz"]);
     let app = j.global::<App>();
-    app.invoke_abrir_copia();
+    assert!(!existe(&j, "Guardar ou restaurar cópia"));
+    tocar(&j, "Sobre");
+    tocar(&j, "Guardar ou restaurar cópia");
     tocar(&j, "Copiar minha casa");
 
     tocar_no_campo(&j, "O texto aparece aqui");
@@ -326,5 +328,5 @@ fn duas_colunas_com_o_celular_deitado() {
     let j = casa_com(&pasta, &["Arroz"]);
     assert!(!existe(&j, "Enviar no WhatsApp"));
     j.window().set_size(LogicalSize::new(1000., 440.));
-    assert!(existe(&j, "Fazer a ronda") && existe(&j, "Enviar no WhatsApp"));
+    assert!(existe(&j, "Conferir a casa") && existe(&j, "Enviar no WhatsApp"));
 }

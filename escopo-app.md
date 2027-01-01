@@ -13,7 +13,7 @@ Um app que responde a duas perguntas de quem cuida da casa: **"ainda tem?"** e *
 
 1. **Sem números.** Cada item tem três estados: **Tem**, **Acabando** e **Acabou**. Um toque muda o estado.
 2. **Fale e pronto.** "Acabou o arroz e o detergente, comprei leite." O app mostra o que entendeu e só grava depois do "Certo".
-3. **Ronda da casa.** Antes da compra, o app mostra um item por vez, com três botões grandes. São no máximo 15 itens, começando pelos que estão há mais tempo sem confirmação. É isso que impede o estoque de ficar errado.
+3. **Conferir a casa.** Antes da compra, o app mostra um item por vez, com três botões grandes. São no máximo 15 itens, começando pelos que estão há mais tempo sem confirmação. É isso que impede o estoque de ficar errado.
 4. **Casa já montada.** No primeiro uso aparecem cerca de 100 produtos comuns no Brasil. A pessoa só toca nos que usa.
 
 ## As telas
@@ -33,13 +33,13 @@ São duas telas fixas, sem menu lateral.
 │  LIMPEZA                │   │                         │
 │  Detergente   ● Acabou  │   │  [+ outro item]         │
 │                         │   │                         │
-│  [  Fazer a ronda  ]    │   │  [ Enviar no WhatsApp ] │
+│  [ Conferir a casa ]    │   │  [ Enviar no WhatsApp ] │
 │                         │   │                         │
 │   Casa    (🎤)  Comprar │   │   Casa    (🎤)  Comprar │
 └─────────────────────────┘   └─────────────────────────┘
 ```
 
-A escolha inicial dos produtos aparece uma única vez. A ronda e a confirmação da voz abrem por cima da tela e somem ao terminar.
+A escolha inicial dos produtos aparece uma única vez. "Conferir a casa" e a confirmação da voz abrem por cima da tela e somem ao terminar.
 
 ## Como funciona
 
@@ -50,7 +50,7 @@ A escolha inicial dos produtos aparece uma única vez. A ronda e a confirmação
 - A lista vai para o WhatsApp como texto comum. Quem recebe não precisa do app.
 - Funciona sem internet. Ditar pelo teclado pode depender dela.
 - Não pede cadastro, e-mail nem senha. Os dados da casa ficam no aparelho.
-- "Guardar cópia" transforma a casa em um texto, que a pessoa copia e cola numa conversa do WhatsApp. Para restaurar, basta colar de volta no app.
+- "Guardar ou restaurar cópia", na tela Sobre, transforma a casa em um texto, que a pessoa copia e cola numa conversa do WhatsApp. Para restaurar, basta colar de volta no app.
 
 ## O que fica fora da primeira versão
 
@@ -87,7 +87,7 @@ Aparece uma tela por vez. Com o celular deitado, **Casa** e **Comprar** ficam la
 São metas minhas, para você ajustar. Teste com 5 donas de casa, por 4 semanas, para cobrir uma compra do mês:
 
 - Casa montada em menos de 3 minutos, sem ajuda.
-- Ronda feita em menos de 2 minutos.
+- Casa conferida em menos de 2 minutos.
 - Pelo menos 3 das 5 ainda usando na quarta semana.
 
 ## Etapas

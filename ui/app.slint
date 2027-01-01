@@ -503,16 +503,12 @@ component Casa inherits VerticalLayout {
                 }
             }
             if App.casa.length == 0: Vazio { texto: "Sua casa está vazia. Escreva um produto acima para começar."; }
-            if App.busca == "": VerticalLayout {
-                padding-top: 24px;
-                Botao { texto: "Guardar ou restaurar cópia"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
-            }
         }
     }
     VerticalLayout {
         padding: 16px;
         padding-top: 8px;
-        Botao { principal: true; texto: "Fazer a ronda"; icone: @image-url("icones/ronda.svg"); clicked => { App.comecar-ronda(); } }
+        Botao { principal: true; texto: "Conferir a casa"; icone: @image-url("icones/ronda.svg"); clicked => { App.comecar-ronda(); } }
     }
 }
 
@@ -689,7 +685,7 @@ component PainelRonda inherits VerticalLayout {
     if App.ronda-pos >= App.ronda-total: VerticalLayout {
         spacing: 14px;
         Image { source: @image-url("desenhos/feita.svg"); height: 170px; image-fit: contain; accessible-role: none; }
-        Destaque { texto: App.ronda-total == 0 ? "Tudo conferido por hoje" : "Ronda feita!"; horizontal-alignment: center; }
+        Destaque { texto: App.ronda-total == 0 ? "Tudo conferido por hoje" : "Casa conferida!"; horizontal-alignment: center; }
         Paragrafo {
             alinhamento: center;
             texto: App.faltam == 0 ? "Não falta nada na lista de compras."
@@ -781,7 +777,8 @@ component PainelSobre inherits VerticalLayout {
         Destaque { texto: "Tem em Casa"; horizontal-stretch: 1; vertical-alignment: center; }
     }
     Paragrafo { texto: "Versão " + App.versao + ". Mostra o que tem em casa e o que falta comprar. Seus dados ficam só neste aparelho."; }
-    Botao { principal: true; texto: "Ler o guia na internet"; icone: @image-url("icones/guia.svg"); clicked => { App.abrir-site(); } }
+    Botao { texto: "Guardar ou restaurar cópia"; icone: @image-url("icones/copiar.svg"); clicked => { App.abrir-copia(); } }
+    Botao { texto: "Ler o guia na internet"; icone: @image-url("icones/guia.svg"); clicked => { App.abrir-site(); } }
     // A licença gratuita do Slint exige este aviso em uma tela "Sobre" fácil de achar.
     AboutSlint { height: 110px; }
     Paragrafo { texto: App.licenca; maiusculas: false; tamanho: 15px; }
@@ -943,7 +940,7 @@ export component Janela inherits Window {
                             Destaque {
                                 texto: App.painel == Painel.falar ? "O que acabou? O que chegou?"
                                     : App.painel == Painel.conferir ? "Entendi assim:"
-                                    : App.painel == Painel.ronda ? "Ronda da casa"
+                                    : App.painel == Painel.ronda ? "Conferir a casa"
                                     : App.painel == Painel.item ? "Mudar produto"
                                     : App.painel == Painel.sobre ? "Sobre o app"
                                     : "Cópia da casa";

@@ -1,6 +1,6 @@
 [package]
 name = "tem-em-casa"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "O que tem em casa e o que falta comprar, sem contar quantidades"
 repository = "https://github.com/andrelnicolini/tem-em-casa"

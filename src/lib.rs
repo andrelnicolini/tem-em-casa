@@ -242,7 +242,7 @@ impl Controle {
             d.montada = true;
         });
         if gravou {
-            self.avisar("Casa montada! Faça a ronda para dizer o que falta.");
+            self.avisar("Casa montada! Toque em Conferir a casa para dizer o que falta.");
         }
     }
 
