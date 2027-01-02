@@ -1,8 +1,8 @@
 [package]
 name = "tem-em-casa"
-version = "0.2.3"
+version = "0.3.0"
 edition = "2024"
-description = "O que tem em casa e o que falta comprar, sem contar quantidades"
+description = "Lista de compras do mercado, com os produtos prontos por categoria"
 repository = "https://github.com/andrelnicolini/tem-em-casa"
 license-file = "LICENSE"
 publish = false

@@ -1,10 +1,12 @@
 //! Usa as telas como uma pessoa usaria: acha o botão pelo texto e toca nele.
 
-use i_slint_backend_testing::{AccessibleRole, ElementHandle, init_no_event_loop};
+use i_slint_backend_testing::{ElementHandle, ElementQuery, init_no_event_loop, mock_elapsed_time};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, LogicalSize, Model};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model};
+use std::collections::BTreeSet;
 use std::path::PathBuf;
-use tem_em_casa::{App, Janela, Painel, TipoLinha, montar};
+use std::time::{Duration, Instant};
+use tem_em_casa::{App, Janela, Painel, montar};
 
 struct Pasta(PathBuf);
 
@@ -18,12 +20,12 @@ impl Pasta {
     fn abrir(&self) -> Janela {
         let j = montar(&self.0).unwrap();
         // Bem alta: a busca por botões só enxerga o que não está escondido pela rolagem.
-        j.window().set_size(LogicalSize::new(390., 4000.));
+        j.window().set_size(LogicalSize::new(390., 7000.));
         j.show().unwrap();
         j
     }
     fn gravado(&self) -> String {
-        std::fs::read_to_string(self.0.join("casa.txt")).unwrap_or_default()
+        std::fs::read_to_string(self.0.join("lista.txt")).unwrap_or_default()
     }
 }
 
@@ -33,137 +35,291 @@ impl Drop for Pasta {
     }
 }
 
+fn achar(j: &Janela, rotulo: &str) -> Option<ElementHandle> {
+    ElementQuery::from_root(j).match_descendants().match_accessible_label(rotulo).find_first()
+}
+
 fn existe(j: &Janela, rotulo: &str) -> bool {
-    ElementHandle::find_by_accessible_label(j, rotulo).next().is_some()
+    achar(j, rotulo).is_some()
+}
+
+/// O meio e o rótulo de cada "Comprar ..." na tela, de cima para baixo.
+fn a_venda(j: &Janela) -> BTreeSet<(i32, String)> {
+    let comprar = |e: &ElementHandle| e.accessible_label().is_some_and(|r| r.starts_with("Comprar "));
+    let achados = ElementQuery::from_root(j).match_descendants().match_predicate(comprar).find_all();
+    let meio = |e: &ElementHandle| (e.absolute_position().y + e.size().height / 2.) as i32;
+    achados.iter().map(|e| (meio(e), e.accessible_label().unwrap().into())).collect()
+}
+
+fn esperar() {
+    mock_elapsed_time(Duration::from_millis(50));
 }
 
 fn tocar(j: &Janela, rotulo: &str) {
-    // Ignora títulos com o mesmo texto do botão.
-    let alvo = ElementHandle::find_by_accessible_label(j, rotulo).find(|e| e.accessible_role() != Some(AccessibleRole::Text));
-    alvo.unwrap_or_else(|| panic!("não achei \"{rotulo}\" na tela")).invoke_accessible_default_action();
+    achar(j, rotulo).unwrap_or_else(|| panic!("não achei \"{rotulo}\" na tela")).invoke_accessible_default_action();
+    esperar();
 }
 
-/// Toque de verdade, que leva o cursor para o campo.
-fn tocar_no_campo(j: &Janela, dica: &str) {
-    let campo = ElementHandle::find_by_accessible_label(j, dica).next().unwrap();
-    let (p, t) = (campo.absolute_position(), campo.size());
-    let position = slint::LogicalPosition::new(p.x + t.width / 2., p.y + t.height / 2.);
+/// Toque de verdade, na posição do elemento: leva o cursor para o campo e respeita o que está por cima.
+fn tocar_com_o_dedo(j: &Janela, rotulo: &str) {
+    let alvo = achar(j, rotulo).unwrap_or_else(|| panic!("não achei \"{rotulo}\" na tela"));
+    let (p, t) = (alvo.absolute_position(), alvo.size());
+    let position = LogicalPosition::new(p.x + t.width / 2., p.y + t.height / 2.);
     let button = PointerEventButton::Left;
     j.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+    // A lista espera um pouco para saber se é toque ou rolagem.
+    mock_elapsed_time(Duration::from_millis(200));
     j.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+    esperar();
+}
+
+fn rolar(j: &Janela, y: f32) {
+    let position = LogicalPosition::new(180., 400.);
+    j.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0., delta_y: y });
+    (0..40).for_each(|_| esperar());
 }
 
 fn voltar(j: &Janela) {
     j.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Back.into() });
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    esperar();
 }
 
-fn lista(j: &Janela) -> Vec<(String, bool)> {
-    let itens = j.global::<App>().get_comprar();
-    itens.iter().filter(|l| l.tipo == TipoLinha::Item).map(|l| (l.nome.to_string(), l.marcado)).collect()
+fn buscar(j: &Janela, texto: &str) -> Vec<String> {
+    let app = j.global::<App>();
+    app.set_busca(texto.into());
+    app.invoke_buscar();
+    app.get_produtos().iter().map(|p| p.nome.to_string()).collect()
 }
 
-fn casa_com(pasta: &Pasta, produtos: &[&str]) -> Janela {
+/// A lista de compras como aparece na tela: "# Frutas", "2 Abacate" e, se comprado, "+2 Abacate".
+fn lista(j: &Janela) -> Vec<String> {
+    let linha = |l: tem_em_casa::Linha| match (l.titulo, l.comprado) {
+        (true, _) => format!("# {}", l.nome),
+        (_, true) => format!("+{} {}", l.quantidade, l.nome),
+        _ => format!("{} {}", l.quantidade, l.nome),
+    };
+    j.global::<App>().get_lista().iter().map(linha).collect()
+}
+
+/// Abre o app com estes produtos já na lista.
+fn com_lista(pasta: &Pasta, itens: &[&str]) -> Janela {
     let j = pasta.abrir();
-    for p in produtos {
-        tocar(&j, p);
+    for item in itens {
+        j.global::<App>().invoke_outro_item((*item).into());
     }
-    tocar(&j, &format!("Montar minha casa ({})", produtos.len()));
     j
 }
 
 #[test]
-fn primeiro_uso_e_estados() {
+fn menu_abre_mostra_os_produtos_e_fecha() {
     init_no_event_loop();
-    let pasta = Pasta::nova("primeiro");
-    let j = casa_com(&pasta, &["Arroz", "Café", "Leite"]);
-    assert!(existe(&j, "Arroz: Tem. Tocar para mudar"));
+    let pasta = Pasta::nova("menus");
+    let j = pasta.abrir();
+    let app = j.global::<App>();
+    assert_eq!(app.get_menus().row_count(), 25);
+    assert!(app.get_menus().iter().all(|m| existe(&j, &m)));
+    assert!(!existe(&j, "Comprar Abacate"));
 
-    tocar(&j, "Arroz: Tem. Tocar para mudar");
-    tocar(&j, "Arroz: Acabando. Tocar para mudar");
-    assert_eq!(lista(&j), [("Arroz".into(), false)]);
-    assert!(pasta.gravado().contains("Arroz | Mercearia | Acabou"));
+    // Vigiar a altura de cada linha já fez este menu levar segundos para abrir. O normal é perto de 0,1 s.
+    let inicio = Instant::now();
+    tocar(&j, "Frutas");
+    assert!(inicio.elapsed() < Duration::from_secs(2));
+    assert_eq!(app.get_produtos().row_count(), 56);
+    assert_eq!(a_venda(&j).len(), 56);
+    assert_eq!(achar(&j, "Frutas").unwrap().accessible_expanded(), Some(true));
 
-    // Tocar de novo já corrige: nenhum aviso cobre os próximos produtos.
-    assert_eq!(j.global::<App>().get_aviso(), "");
-    tocar(&j, "Arroz: Acabou. Tocar para mudar");
-    tocar(&j, "Arroz: Tem. Tocar para mudar");
+    // Abrir outro fecha o primeiro; tocar de novo fecha.
+    tocar(&j, "Aves");
+    assert!(!existe(&j, "Comprar Abacate") && existe(&j, "Comprar Moela de Frango"));
+    tocar(&j, "Aves");
+    assert!(!existe(&j, "Comprar Moela de Frango"));
+    assert_eq!(achar(&j, "Aves").unwrap().accessible_expanded(), Some(false));
 
-    // Fechar e abrir de novo mantém a casa.
-    drop(j);
-    assert!(existe(&pasta.abrir(), "Arroz: Acabando. Tocar para mudar"));
+    tocar(&j, "Padaria");
+    voltar(&j);
+    assert_eq!(app.get_menu_aberto(), "");
 }
 
 #[test]
-fn comprado_fica_visivel_e_pode_ser_desmarcado() {
+fn comprar_com_quantidade_so_entra_na_lista_ao_enviar() {
     init_no_event_loop();
     let pasta = Pasta::nova("comprar");
-    let j = casa_com(&pasta, &["Arroz", "Leite"]);
-    tocar(&j, "Leite: Tem. Tocar para mudar");
-    tocar(&j, "Comprar (1)");
+    let j = pasta.abrir();
+    tocar(&j, "Frutas");
+    tocar(&j, "Comprar Abacate");
+    assert!(existe(&j, "Quantidade: 1"));
+    tocar(&j, "Menos");
+    assert!(existe(&j, "Quantidade: 1"));
+    tocar(&j, "Mais");
+    tocar(&j, "Mais");
+    tocar(&j, "Menos");
+    assert!(existe(&j, "Quantidade: 2"));
+    assert!(lista(&j).is_empty() && pasta.gravado().is_empty());
 
-    tocar(&j, "Leite, acabando");
-    assert_eq!(lista(&j), [("Leite".into(), true)]);
-    assert!(pasta.gravado().contains("Leite | Geladeira e carnes | Tem"));
+    tocar(&j, "Enviar");
+    assert_eq!(lista(&j), ["# Frutas", "2 Abacate"]);
+    assert!(pasta.gravado().contains("2 | Comprar | Abacate"));
+    assert!(existe(&j, "Lista (1)") && !existe(&j, "Enviar"));
 
-    tocar(&j, "Leite");
-    assert_eq!(lista(&j), [("Leite".into(), false)]);
-    assert!(pasta.gravado().contains("Leite | Geladeira e carnes | Acabando"));
+    // Cada produto começa em 1; o que já está na lista, na quantidade dele.
+    tocar(&j, "Comprar Banana Prata");
+    assert!(existe(&j, "Quantidade: 1"));
+    tocar(&j, "Cancelar");
+    tocar(&j, "Abacate: 2 na lista. Mudar");
+    tocar(&j, "Mais");
+    tocar(&j, "Enviar");
+    assert_eq!(lista(&j), ["# Frutas", "3 Abacate"]);
 
-    tocar(&j, "Leite, acabando");
-    tocar(&j, "Tirar os comprados");
-    assert_eq!(lista(&j), []);
+    tocar(&j, "Abacate: 3 na lista. Mudar");
+    tocar(&j, "Tirar da lista");
+    assert!(lista(&j).is_empty() && existe(&j, "Comprar Abacate"));
+    tocar(&j, "Desfazer");
+    assert_eq!(lista(&j), ["# Frutas", "3 Abacate"]);
 
-    j.global::<App>().invoke_outro_item("vela".into());
-    j.global::<App>().invoke_outro_item("  ".into());
-    assert_eq!(lista(&j), [("Vela".into(), false)]);
+    // Fechar e abrir de novo mantém a lista.
+    drop(j);
+    assert_eq!(lista(&pasta.abrir()), ["# Frutas", "3 Abacate"]);
+}
+
+/// Em uma tela de celular, com toques de verdade.
+#[test]
+fn quantidade_e_tarja_ficam_a_vista() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("rolagem");
+    let j = pasta.abrir();
+    let app = j.global::<App>();
+    j.window().set_size(LogicalSize::new(360., 700.));
+    let y = |rotulo: &str| achar(&j, rotulo).unwrap_or_else(|| panic!("{rotulo} fora da tela")).absolute_position().y;
+    let topo = y("Frutas");
+    let barra = y("Lista");
+
+    // O menu tocado vai para o topo, mesmo com outro aberto acima dele.
+    tocar_com_o_dedo(&j, "Frutas");
+    rolar(&j, -9000.);
+    assert!(existe(&j, "Pet Shop"));
+    tocar_com_o_dedo(&j, "Limpeza");
+    assert_eq!(y("Limpeza"), topo);
+
+    // A tarja fica no topo enquanto os produtos dela passam, e os de baixo a empurram.
+    rolar(&j, -900.);
+    assert_eq!(y("Limpeza"), topo);
+    assert!(!existe(&j, "Utilidades Domésticas"));
+
+    // O último produto à vista abre a quantidade sem sair da tela.
+    let (_, baixo) = a_venda(&j).into_iter().rfind(|(meio, _)| (*meio as f32) < barra - 8.).unwrap();
+    tocar_com_o_dedo(&j, &baixo);
+    let enviar = achar(&j, "Enviar").expect("quantidade fora da tela");
+    assert!(enviar.absolute_position().y + enviar.size().height <= barra - 8.);
+    tocar_com_o_dedo(&j, "Mais");
+    tocar_com_o_dedo(&j, "Enviar");
+    assert_eq!(lista(&j), ["# Limpeza".to_string(), format!("2 {}", baixo.trim_start_matches("Comprar "))]);
+
+    // Ver a lista e voltar não perde o lugar; tocar na tarja fecha o menu.
+    let antes = app.get_rolagem();
+    tocar_com_o_dedo(&j, "Lista (1)");
+    tocar_com_o_dedo(&j, "Produtos");
+    assert_eq!((app.get_rolagem(), y("Limpeza")), (antes, topo));
+    tocar_com_o_dedo(&j, "Limpeza");
+    assert_eq!(app.get_menu_aberto(), "");
+    assert!(existe(&j, "Limpeza") && existe(&j, "Pet Shop"));
 }
 
 #[test]
-fn lista_separada_por_secao_do_mercado() {
+fn comprado_vai_para_o_fim_marcado() {
     init_no_event_loop();
-    let pasta = Pasta::nova("secoes");
-    let j = casa_com(&pasta, &["Arroz", "Café", "Alface", "Detergente"]);
+    let pasta = Pasta::nova("comprado");
+    let j = com_lista(&pasta, &["2 abacate", "detergente", "3 chuchu", "incenso"]);
     let app = j.global::<App>();
-    for (p, toques) in [("Detergente", 2), ("Café", 1), ("Arroz", 2), ("Alface", 2)] {
-        (0..toques).for_each(|_| app.invoke_mudar_situacao(p.into()));
-    }
-    let nomes = || app.get_comprar().iter().map(|l| l.nome.to_string()).collect::<Vec<_>>();
-    let esperado = ["Mercearia", "Arroz", "Café", "Frutas e verduras", "Alface", "Limpeza", "Detergente"];
-    assert_eq!(nomes(), esperado);
+    tocar(&j, "Lista (4)");
+    let secoes = ["# Frutas", "2 Abacate", "# Legumes e Verduras", "3 Chuchu", "# Limpeza", "1 Detergente", "# Outros", "1 Incenso"];
+    assert_eq!(lista(&j), secoes);
 
-    // O comprado continua no mesmo lugar.
-    tocar(&j, "Comprar (4)");
-    tocar(&j, "Café, acabando");
-    assert_eq!(nomes(), esperado);
-    assert_eq!(app.get_faltam(), 3);
+    tocar(&j, "2 x Abacate");
+    assert_eq!(achar(&j, "2 x Abacate").unwrap().accessible_checked(), Some(true));
+    tocar(&j, "1 x Incenso");
+    assert_eq!(lista(&j)[4..], ["# Comprados", "+2 Abacate", "+1 Incenso"]);
+    assert!(pasta.gravado().contains("2 | Comprado | Abacate"));
+    assert!(existe(&j, "Lista (2)"));
+
+    // Tocar de novo desmarca e devolve para a seção.
+    tocar(&j, "1 x Incenso");
+    tocar(&j, "2 x Abacate");
+    assert_eq!(lista(&j), secoes);
+
+    tocar(&j, "2 x Abacate");
+    tocar(&j, "Tirar os comprados");
+    assert_eq!((lista(&j).len(), app.get_faltam()), (6, 3));
+    tocar(&j, "Desfazer");
+    assert_eq!(lista(&j).last().unwrap(), "+2 Abacate");
+
+    // Nos menus, o comprado volta a ser oferecido.
+    tocar(&j, "Produtos");
+    tocar(&j, "Frutas");
+    assert!(existe(&j, "Comprar Abacate"));
+}
+
+#[test]
+fn outro_item_com_quantidade() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("outro");
+    let j = com_lista(&pasta, &["2 velas", "  ", "3"]);
+    assert_eq!(lista(&j), ["# Utilidades Domésticas", "2 Vela"]);
+}
+
+#[test]
+fn busca_acha_pelo_nome_e_aceita_o_que_nao_existe() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("busca");
+    let j = pasta.abrir();
+    let app = j.global::<App>();
+    // O nome procurado vem primeiro, e a lista continua curta.
+    for (texto, primeiro) in [("uva", "Uva Rubi"), ("coco", "Coco Seco"), ("miojo", "Macarrão Instantâneo (Miojo)"), ("LIMAO", "Limão Taiti")] {
+        assert_eq!(buscar(&j, texto)[0], primeiro);
+    }
+    assert!(buscar(&j, "a").len() <= 31);
+    assert!(!existe(&j, "Frutas"));
+
+    buscar(&j, "incenso");
+    tocar(&j, "Comprar Incenso");
+    tocar(&j, "Mais");
+    tocar(&j, "Enviar");
+    assert_eq!(lista(&j), ["# Outros", "2 Incenso"]);
+    assert_eq!((app.get_busca().as_str(), app.get_aviso().as_str()), ("", "2 x Incenso na lista"));
+    assert!(existe(&j, "Frutas"));
+    tocar(&j, "Desfazer");
+    assert!(lista(&j).is_empty());
+
+    // Só espaços não é busca.
+    buscar(&j, "  ");
+    assert!(existe(&j, "Frutas"));
 }
 
 #[test]
 fn frase_so_grava_depois_do_certo() {
     init_no_event_loop();
     let pasta = Pasta::nova("frase");
-    let j = casa_com(&pasta, &["Arroz", "Leite"]);
+    let j = com_lista(&pasta, &["2 leite integral"]);
     let app = j.global::<App>();
     tocar(&j, "Falar");
 
-    app.set_frase("".into());
     tocar(&j, "Pronto");
     assert_eq!(app.get_painel(), Painel::Falar);
     assert!(!app.get_frase_erro().is_empty());
 
-    app.set_frase("acabou o arroz e a vela".into());
+    app.set_frase("duas cenouras e um arroz, comprei leite".into());
     tocar(&j, "Pronto");
     assert_eq!(app.get_painel(), Painel::Conferir);
-    assert_eq!(lista(&j), []);
+    assert!(existe(&j, "2 x Cenoura") && existe(&j, "Comprado"));
+    assert_eq!(lista(&j).len(), 2);
 
     tocar(&j, "Corrigir");
-    assert_eq!(app.get_frase(), "acabou o arroz e a vela");
+    assert_eq!(app.get_frase(), "duas cenouras e um arroz, comprei leite");
     tocar(&j, "Pronto");
     tocar(&j, "Certo");
-    assert_eq!(lista(&j), [("Arroz".into(), false), ("Vela".into(), false)]);
+    let leite = "+2 Leite Integral (Caixa/Garrafa)";
+    assert_eq!(lista(&j), ["# Legumes e Verduras", "2 Cenoura", "# Grãos e Farinhas", "1 Arroz", "# Comprados", leite]);
     tocar(&j, "Desfazer");
-    assert_eq!(lista(&j), []);
+    assert_eq!(lista(&j), ["# Laticínios e Ovos", &leite[1..]]);
 }
 
 /// O aviso de permissão do teclado tira o foco da janela e some junto com o teclado (o Slint o fecha).
@@ -171,10 +327,10 @@ fn frase_so_grava_depois_do_certo() {
 fn ensina_a_liberar_o_microfone_quando_ele_nao_abre() {
     init_no_event_loop();
     let pasta = Pasta::nova("microfone");
-    let j = casa_com(&pasta, &["Arroz"]);
+    let j = pasta.abrir();
     let ativa = |sim| {
         j.window().dispatch_event(WindowEvent::WindowActiveChanged(sim));
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+        esperar();
     };
     let ajuda = "O microfone não abriu? Nas Configurações do celular, toque em Apps, Gboard, Permissões, Microfone e permita.";
     ativa(true);
@@ -193,179 +349,61 @@ fn ensina_a_liberar_o_microfone_quando_ele_nao_abre() {
 }
 
 #[test]
-fn ronda_responde_volta_e_termina() {
-    init_no_event_loop();
-    let pasta = Pasta::nova("ronda");
-    let j = casa_com(&pasta, &["Arroz", "Café"]);
-    let app = j.global::<App>();
-    tocar(&j, "Conferir a casa");
-    assert_eq!((app.get_ronda_nome().as_str(), app.get_ronda_total()), ("Arroz", 2));
-
-    tocar(&j, "Acabou");
-    assert_eq!(app.get_ronda_nome(), "Café");
-    tocar(&j, "Voltar ao anterior");
-    assert_eq!((app.get_ronda_nome().as_str(), app.get_faltam()), ("Arroz", 0));
-    tocar(&j, "Acabando");
-    tocar(&j, "Tem");
-    assert_eq!((app.get_ronda_pos(), app.get_faltam()), (2, 1));
-    tocar(&j, "Ver a lista");
-    assert_eq!(app.get_painel(), Painel::Nenhum);
-
-    // Quem já conferiu não é perguntado de novo no mesmo dia.
-    app.invoke_comecar_ronda();
-    assert_eq!(app.get_ronda_total(), 0);
-}
-
-#[test]
-fn busca_acrescenta_renomeia_e_tira() {
-    init_no_event_loop();
-    let pasta = Pasta::nova("item");
-    let j = casa_com(&pasta, &["Arroz"]);
-    let app = j.global::<App>();
-
-    app.set_busca("miojo".into());
-    app.invoke_buscar();
-    tocar(&j, "+ Pôr em casa: Macarrão instantâneo");
-    app.set_busca("vela".into());
-    app.invoke_buscar();
-    tocar(&j, "+ Pôr em casa: Vela");
-    assert!(existe(&j, "Vela: Tem. Tocar para mudar"));
-    // O que já está em casa não é oferecido de novo.
-    app.set_busca("velas".into());
-    app.invoke_buscar();
-    assert!(!app.get_casa().iter().any(|l| l.tipo == TipoLinha::Sugestao));
-    app.set_busca("".into());
-    app.invoke_buscar();
-
-    tocar(&j, "Vela. Mudar nome ou tirar da casa");
-    app.set_item_nome("arroz".into());
-    tocar(&j, "Salvar");
-    assert!(!app.get_item_erro().is_empty());
-    app.set_item_nome("Vela | grande".into());
-    tocar(&j, "Salvar");
-    tocar(&j, "Vela grande. Mudar nome ou tirar da casa");
-    tocar(&j, "Tirar da casa");
-    tocar(&j, "Desfazer");
-    tocar(&j, "Vela grande. Mudar nome ou tirar da casa");
-    tocar(&j, "Tirar da casa");
-    assert!(!pasta.gravado().contains("Vela"));
-}
-
-#[test]
-fn catalogo_grande_so_aparece_na_busca() {
-    init_no_event_loop();
-    let pasta = Pasta::nova("catalogo");
-    let j = pasta.abrir();
-    let app = j.global::<App>();
-    let opcoes: usize = app.get_grupos().iter().map(|g| g.opcoes.row_count()).sum();
-    assert!(opcoes <= 130, "primeiro uso com {opcoes} produtos");
-    drop(j);
-
-    let j = casa_com(&pasta, &["Arroz"]);
-    let app = j.global::<App>();
-    let sugestoes = |busca: &str| {
-        app.set_busca(busca.into());
-        app.invoke_buscar();
-        app.get_casa().iter().filter(|l| l.tipo == TipoLinha::Sugestao).map(|l| l.nome.to_string()).collect::<Vec<_>>()
-    };
-    // O nome procurado vem primeiro, e a lista continua curta.
-    for nome in ["Uva", "Coco", "Queijo", "Pera", "Milho verde"] {
-        assert_eq!(sugestoes(nome)[0], nome);
-    }
-    assert!(sugestoes("a").len() <= 9);
-    sugestoes("pão de hamb");
-    tocar(&j, "+ Pôr em casa: Pão de hambúrguer");
-    assert!(pasta.gravado().contains("Pão de hambúrguer | Mercearia | Tem"));
-}
-
-#[test]
-fn copia_errada_nao_apaga_e_copia_certa_restaura() {
-    init_no_event_loop();
-    let (a, b) = (Pasta::nova("copia-a"), Pasta::nova("copia-b"));
-    let j = casa_com(&a, &["Arroz", "Leite"]);
-    let app = j.global::<App>();
-    app.invoke_abrir_copia();
-    let copia = app.get_copia_texto();
-    app.set_copia_colada("qualquer coisa".into());
-    tocar(&j, "Restaurar");
-    assert!(!app.get_copia_erro().is_empty());
-    assert!(a.gravado().contains("Arroz"));
-
-    // Outro aparelho, no primeiro uso.
-    let novo = b.abrir();
-    tocar(&novo, "Já tenho uma cópia");
-    novo.global::<App>().set_copia_colada(copia);
-    tocar(&novo, "Restaurar");
-    assert!(existe(&novo, "Leite: Tem. Tocar para mudar"));
-    assert!(!existe(&novo, "Desfazer"));
-}
-
-#[test]
-fn copiar_e_colar() {
-    init_no_event_loop();
-    let pasta = Pasta::nova("teclado");
-    let j = casa_com(&pasta, &["Arroz"]);
-    let app = j.global::<App>();
-    assert!(!existe(&j, "Cópia da casa"));
-    tocar(&j, "Sobre");
-    tocar(&j, "Cópia da casa");
-    tocar(&j, "Copiar minha casa");
-
-    tocar_no_campo(&j, "O texto aparece aqui");
-    let ctrl: slint::SharedString = Key::Control.into();
-    j.window().dispatch_event(WindowEvent::KeyPressed { text: ctrl.clone() });
-    j.window().dispatch_event(WindowEvent::KeyPressed { text: "v".into() });
-    j.window().dispatch_event(WindowEvent::KeyReleased { text: "v".into() });
-    j.window().dispatch_event(WindowEvent::KeyReleased { text: ctrl });
-    assert!(app.get_copia_colada().contains("Arroz | Mercearia | Tem"));
-
-    app.set_copia_colada("".into());
-    tocar(&j, "Colar o texto");
-    assert!(app.get_copia_colada().contains("Arroz | Mercearia | Tem"));
-
-    voltar(&j);
-    assert_eq!(app.get_painel(), Painel::Nenhum);
-}
-
-#[test]
-fn voltar_fecha_o_painel_mesmo_depois_de_escrever() {
+fn voltar_funciona_mesmo_depois_de_escrever() {
     init_no_event_loop();
     let pasta = Pasta::nova("voltar");
-    let j = casa_com(&pasta, &["Arroz"]);
+    let j = pasta.abrir();
     let app = j.global::<App>();
-    let esperar = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
 
     // O campo com o cursor some ao trocar de tela.
-    tocar(&j, "Comprar");
-    esperar();
-    tocar_no_campo(&j, "Outro item");
-    tocar(&j, "Casa");
-    esperar();
-    tocar(&j, "Arroz. Mudar nome ou tirar da casa");
-    esperar();
+    tocar(&j, "Lista");
+    tocar_com_o_dedo(&j, "Outro item");
+    tocar(&j, "Produtos");
+    tocar(&j, "Sobre");
     voltar(&j);
     assert_eq!(app.get_painel(), Painel::Nenhum);
+
+    // Abrir um menu ou um produto tira o cursor da busca.
+    tocar_com_o_dedo(&j, "Buscar um produto");
+    tocar(&j, "Frutas");
+    voltar(&j);
+    assert_eq!(app.get_menu_aberto(), "");
 
     // O campo da frase some ao passar para a conferência.
     tocar(&j, "Falar");
-    esperar();
     app.set_frase("acabou o arroz".into());
     tocar(&j, "Pronto");
-    esperar();
     voltar(&j);
     assert_eq!(app.get_painel(), Painel::Nenhum);
+}
+
+#[test]
+fn versao_antiga_vira_lista_e_fica_guardada() {
+    init_no_event_loop();
+    let pasta = Pasta::nova("antiga");
+    let antiga = "TEM EM CASA | 1 | 5 | 7\nArroz | Mercearia | Acabou | 3\nLeite | Geladeira e carnes | Acabando | 0\nCafé | Mercearia | Tem | 9";
+    std::fs::write(pasta.0.join("casa.txt"), antiga).unwrap();
+    let j = pasta.abrir();
+    assert_eq!(lista(&j), ["# Laticínios e Ovos", "1 Leite", "# Grãos e Farinhas", "1 Arroz"]);
+    j.global::<App>().invoke_tirar("Arroz".into());
+    drop(j);
+
+    // Depois da primeira mudança vale a lista nova.
+    assert_eq!(lista(&pasta.abrir()), ["# Laticínios e Ovos", "1 Leite"]);
+    assert_eq!(std::fs::read_to_string(pasta.0.join("casa.txt")).unwrap(), antiga);
 }
 
 #[test]
 fn dados_danificados_sao_preservados() {
     init_no_event_loop();
     let pasta = Pasta::nova("danificado");
-    std::fs::write(pasta.0.join("casa.txt"), b"\xff\xfe lixo").unwrap();
-    let j = casa_com(&pasta, &["Arroz"]);
+    std::fs::write(pasta.0.join("lista.txt"), b"\xff\xfe lixo").unwrap();
+    let j = pasta.abrir();
+    assert!(j.global::<App>().get_aviso().contains("Não consegui ler"));
+    j.global::<App>().invoke_outro_item("arroz".into());
     assert!(pasta.gravado().contains("Arroz"));
     let guardado = std::fs::read_dir(&pasta.0).unwrap().flatten().find(|f| f.file_name().to_string_lossy().contains("danificado"));
     assert_eq!(std::fs::read(guardado.expect("arquivo guardado").path()).unwrap(), b"\xff\xfe lixo");
-    drop(j);
 }
 
 #[test]
@@ -374,18 +412,21 @@ fn avisa_quando_nao_consegue_gravar() {
     let pasta = Pasta::nova("sem-gravar");
     let j = pasta.abrir();
     // Uma pasta no lugar do arquivo temporário impede a gravação.
-    std::fs::create_dir(pasta.0.join("casa.novo")).unwrap();
-    tocar(&j, "Arroz");
-    tocar(&j, "Montar minha casa (1)");
+    std::fs::create_dir(pasta.0.join("lista.novo")).unwrap();
+    tocar(&j, "Frutas");
+    tocar(&j, "Comprar Abacate");
+    tocar(&j, "Enviar");
     assert!(j.global::<App>().get_aviso().contains("Não consegui guardar"));
 }
 
 #[test]
 fn nao_abre_por_cima_de_dados_bloqueados() {
     init_no_event_loop();
-    let pasta = Pasta::nova("bloqueado");
-    std::fs::create_dir(pasta.0.join("casa.txt")).unwrap();
-    assert!(montar(&pasta.0).is_err());
+    for arquivo in ["lista.txt", "casa.txt"] {
+        let pasta = Pasta::nova("bloqueado");
+        std::fs::create_dir(pasta.0.join(arquivo)).unwrap();
+        assert!(montar(&pasta.0).is_err(), "{arquivo}");
+    }
 }
 
 #[test]
@@ -403,8 +444,8 @@ fn sobre_mostra_versao_e_licenca() {
 fn duas_colunas_com_o_celular_deitado() {
     init_no_event_loop();
     let pasta = Pasta::nova("larga");
-    let j = casa_com(&pasta, &["Arroz"]);
+    let j = pasta.abrir();
     assert!(!existe(&j, "Enviar no WhatsApp"));
     j.window().set_size(LogicalSize::new(1000., 440.));
-    assert!(existe(&j, "Conferir a casa") && existe(&j, "Enviar no WhatsApp"));
+    assert!(existe(&j, "Frutas") && existe(&j, "Enviar no WhatsApp"));
 }

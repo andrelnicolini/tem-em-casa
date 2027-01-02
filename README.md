@@ -1,6 +1,6 @@
 # Tem em Casa
 
-App simples para saber o que tem em casa e o que falta comprar. Sem contar quantidades, sem cadastro e sem internet.
+App simples para montar a lista de compras do mercado: escolha os produtos por categoria, diga quantos e marque o que já comprou. Sem cadastro e sem internet.
 
 ![As telas do Tem em Casa no celular](imagens/celular.png)
 
@@ -10,23 +10,22 @@ Precisa de um celular com Android 8 ou mais novo, de 64 bits.
 
 1. No celular, baixe o arquivo `.apk` na página de [versões](https://github.com/andrelnicolini/tem-em-casa/releases).
 2. Abra o arquivo e toque em "Instalar". O Android pede permissão para instalar fora da loja e pode avisar que não conhece o app.
-3. Para atualizar, instale a versão nova por cima. Os dados continuam.
+3. Para atualizar, instale a versão nova por cima. A lista continua.
 
 ## Como usar
 
-- **Primeiro uso:** toque nos produtos que você usa e depois em "Montar minha casa".
-- **Casa:** toque em Tem, Acabando ou Acabou para mudar a situação. Toque no nome para corrigir ou tirar o produto.
-- **Comprar:** o que está acabando ou acabou entra sozinho na lista, separado pelas seções do mercado. Marque o que comprou, e o produto volta a "Tem".
-- **Buscar:** o app já conhece cerca de 600 produtos. Escreva o começo do nome e toque em "Pôr em casa". Se não achar, ele aceita o nome que você escreveu.
-- **Falar:** diga ou escreva "acabou o arroz, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado. Se ele não abrir, permita o microfone em Configurações → Apps → Gboard → Permissões.
-- **Conferir a casa:** o app pergunta um produto por vez, começando pelos que estão há mais tempo sem conferir.
+- **Produtos:** são 705, em 25 menus, como Frutas, Limpeza e Pet Shop. Toque em um menu para ver todos os produtos dele.
+- **Comprar:** toque em "Comprar", escolha a quantidade com os botões de menos e mais e toque em "Enviar". Só então o produto vai para a lista.
+- **Buscar:** escreva uma parte do nome. Se o app não conhecer o produto, ele aceita o nome que você escreveu.
+- **Lista:** segue as mesmas categorias. Toque no que já comprou, e ele vai para o fim, marcado. Em "Outro item" dá para escrever a quantidade junto, como "12 ovos".
+- **Falar:** diga ou escreva "acabou o arroz, duas cenouras, comprei leite". O app mostra o que entendeu antes de gravar. Para falar, toque no microfone do teclado. Se ele não abrir, permita o microfone em Configurações → Apps → Gboard → Permissões.
 - **Enviar no WhatsApp:** manda a lista como texto comum.
 
 ## Seus dados
 
 - Ficam no seu aparelho. O app não envia nada. Se o backup do Android estiver ligado, ele pode guardar uma cópia na sua conta Google.
-- Desinstalar o app apaga os dados. Guarde uma cópia antes.
-- Para guardar ou levar para outro aparelho, use "Cópia da casa", na tela Sobre.
+- Desinstalar o app apaga a lista.
+- Quem usava a versão 0.2.3 ou anterior encontra na lista o que estava "Acabando" ou "Acabou".
 
 ## Situação
 

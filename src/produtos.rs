@@ -1,239 +1,261 @@
-/// Os mais comuns, mostrados no primeiro uso. A ordem é a das seções nas telas.
-/// Cada texto é "Nome/apelido/apelido". Os apelidos servem para a frase falada e a busca.
-pub const CATALOGO: &[(&str, &[&str])] = &[
-    (
-        "Mercearia",
-        &[
-            "Arroz", "Feijão", "Macarrão", "Macarrão instantâneo/miojo", "Açúcar", "Sal", "Café/pó de café",
-            "Óleo/óleo de soja", "Azeite", "Vinagre", "Farinha de trigo", "Farinha de mandioca", "Farofa", "Fubá",
-            "Amido de milho/maisena", "Aveia", "Fermento", "Molho de tomate/extrato de tomate",
-            "Milho em conserva/milho", "Ervilha", "Sardinha", "Atum", "Maionese", "Ketchup", "Mostarda",
-            "Tempero pronto/caldo", "Leite condensado", "Creme de leite", "Leite em pó",
-            "Achocolatado/nescau/toddy", "Chá", "Biscoito/bolacha", "Pão francês/pão/pãozinho", "Pão de forma",
-            "Pipoca/milho de pipoca", "Gelatina", "Suco", "Refrigerante", "Água mineral/água",
-        ],
-    ),
-    (
-        "Geladeira e carnes",
-        &[
-            "Leite", "Leite sem lactose", "Ovos", "Manteiga", "Margarina", "Queijo", "Requeijão", "Presunto",
-            "Iogurte/danone", "Carne moída", "Carne", "Frango", "Linguiça", "Salsicha", "Peixe", "Pão de queijo",
-        ],
-    ),
-    (
-        "Frutas e verduras",
-        &[
-            "Banana", "Maçã", "Laranja", "Mamão", "Limão", "Tomate", "Cebola", "Alho", "Batata", "Cenoura",
-            "Alface", "Cheiro-verde/cheiro verde",
-        ],
-    ),
-    (
-        "Limpeza",
-        &[
-            "Detergente", "Sabão em pó", "Sabão líquido", "Sabão em barra", "Amaciante",
-            "Água sanitária/cândida/qboa/kiboa", "Desinfetante/pinho sol", "Álcool",
-            "Limpador multiuso/multiuso/veja", "Lustra-móveis/lustra móveis", "Esponja/bucha",
-            "Palha de aço/bombril/lã de aço", "Saco de lixo", "Papel toalha", "Guardanapo", "Papel alumínio",
-            "Filme plástico", "Fósforo", "Inseticida",
-        ],
-    ),
-    (
-        "Higiene",
-        &[
-            "Papel higiênico", "Sabonete", "Xampu/shampoo", "Condicionador", "Creme dental/pasta de dente",
-            "Escova de dente", "Fio dental", "Desodorante", "Absorvente", "Algodão", "Hastes flexíveis/cotonete",
-            "Aparelho de barbear/gilete",
-        ],
-    ),
-    ("Bebê", &["Fralda", "Lenço umedecido", "Pomada para assadura", "Fórmula infantil"]),
-    ("Pets", &["Ração de cachorro", "Ração de gato", "Areia de gato"]),
-    (OUTROS, &[]),
-];
+//! Os produtos vêm de `produtos.md`: cada "## Título" é um menu, e cada linha das tabelas, um produto.
 
-/// Os outros 500, tirados das seções de atacados. Só aparecem na busca e na frase, para o primeiro uso continuar curto.
-const MAIS: &[(&str, &[&str])] = &[
-    (
-        "Mercearia",
-        &[
-            "Arroz integral", "Arroz parboilizado", "Arroz arbóreo/arroz para risoto", "Feijão preto",
-            "Feijão branco", "Feijão fradinho", "Feijão de corda", "Lentilha", "Grão-de-bico/grão de bico",
-            "Canjica", "Canjiquinha/quirera/xerém", "Trigo para quibe/trigo para kibe",
-            "Proteína de soja/carne de soja", "Quinoa", "Chia", "Linhaça", "Gergelim",
-            "Pipoca de micro-ondas/pipoca de microondas", "Farinha de trigo integral", "Farinha de milho",
-            "Farinha de rosca", "Farinha de arroz", "Farinha de aveia", "Farinha láctea",
-            "Flocão de milho/flocão/cuscuz", "Polvilho doce", "Polvilho azedo", "Tapioca/goma de tapioca", "Sagu",
-            "Purê de batata instantâneo/purê instantâneo", "Macarrão espaguete/espaguete", "Macarrão parafuso",
-            "Macarrão integral", "Macarrão para sopa", "Macarrão de arroz/bifum",
-            "Massa para lasanha/massa de lasanha", "Molho branco", "Molho shoyu/shoyu", "Molho inglês",
-            "Molho de pimenta", "Molho barbecue/barbecue", "Molho pesto/pesto", "Molho para salada", "Tomate pelado",
-            "Passata de tomate/passata", "Vinagre balsâmico/aceto balsâmico", "Vinagre de maçã", "Óleo de milho",
-            "Óleo de girassol", "Óleo de canola", "Óleo de coco", "Azeite de dendê/óleo de dendê/dendê",
-            "Açúcar mascavo", "Açúcar demerara", "Açúcar de confeiteiro", "Adoçante", "Mel", "Rapadura",
-            "Sal grosso", "Sal rosa/sal do himalaia", "Pimenta-do-reino/pimenta do reino/pimenta", "Orégano",
-            "Cominho", "Colorau/colorífico", "Açafrão/cúrcuma", "Páprica doce", "Páprica defumada", "Curry",
-            "Canela em pó/canela", "Canela em pau/canela em casca", "Cravo-da-índia/cravo da índia/cravo",
-            "Noz-moscada/noz moscada", "Louro/folha de louro", "Erva-doce/erva doce", "Chimichurri",
-            "Tempero baiano", "Tempero para churrasco", "Alho em pó", "Cebola em pó", "Pimenta calabresa",
-            "Caldo de galinha", "Caldo de carne", "Caldo de legumes", "Amaciante de carne",
-            "Bicarbonato de sódio/bicarbonato", "Azeitona verde/azeitona", "Azeitona preta", "Palmito",
-            "Champignon em conserva/champignon", "Pepino em conserva/picles", "Seleta de legumes", "Alcaparra",
-            "Tomate seco", "Ovo de codorna em conserva", "Leite de coco", "Coco ralado", "Doce de leite", "Goiabada",
-            "Doce de abóbora", "Geleia", "Pêssego em calda", "Cereja em calda", "Creme de avelã/nutella",
-            "Pasta de amendoim", "Paçoca", "Pé de moleque", "Cocada",
-            "Chocolate em barra/barra de chocolate/chocolate", "Chocolate branco", "Bombom", "Chocolate em pó",
-            "Cacau em pó", "Chocolate granulado/granulado", "Cobertura de chocolate", "Gotas de chocolate", "Bala",
-            "Bala de goma/jujuba", "Pirulito", "Chiclete/goma de mascar", "Marshmallow",
-            "Essência de baunilha/baunilha", "Mistura para bolo", "Pó para pudim/pudim em pó",
-            "Pó para mousse/mousse em pó", "Gelatina sem sabor", "Chantilly", "Cobertura para sorvete",
-            "Fermento biológico", "Biscoito de água e sal/bolacha de água e sal",
-            "Biscoito cream cracker/cream cracker", "Biscoito recheado/bolacha recheada",
-            "Biscoito de maisena/bolacha de maisena", "Biscoito wafer/wafer", "Biscoito de polvilho",
-            "Biscoito integral", "Cookies", "Rosquinha", "Torrada", "Salgadinho", "Batata chips", "Batata palha",
-            "Amendoim torrado/amendoim", "Amendoim japonês", "Barra de cereal", "Cereal matinal/sucrilhos",
-            "Granola", "Castanha de caju", "Castanha-do-pará/castanha do pará", "Nozes", "Amêndoas",
-            "Uva-passa/uva passa", "Ameixa seca", "Damasco seco", "Tâmara", "Mix de castanhas", "Pão integral",
-            "Pão de hambúrguer", "Pão de cachorro-quente/pão de cachorro quente/pão de hot dog", "Bisnaguinha",
-            "Pão sírio/pão árabe", "Bolo pronto/bolo", "Panetone", "Chocotone", "Tortilha/wrap", "Água com gás",
-            "Água de coco", "Água tônica", "Refrigerante de cola/coca-cola/coca cola/coca",
-            "Refrigerante de guaraná/guaraná", "Refrigerante de laranja", "Refrigerante de limão",
-            "Refrigerante sem açúcar/refrigerante zero", "Suco de laranja", "Suco de uva",
-            "Suco em pó/refresco em pó/tang", "Chá gelado/chá pronto", "Chá-mate/chá mate", "Chá de camomila",
-            "Chá de erva-doce/chá de erva doce", "Chá de hortelã", "Chá de boldo",
-            "Chá de capim-cidreira/chá de cidreira/chá de capim cidreira", "Chá verde", "Erva-mate/erva mate",
-            "Energético", "Isotônico", "Groselha/xarope de groselha", "Café solúvel", "Café em grãos",
-            "Café em cápsula/cápsula de café", "Cappuccino", "Filtro de café/filtro de papel/coador de papel",
-            "Cerveja", "Cerveja sem álcool", "Vinho tinto/vinho", "Vinho branco", "Espumante", "Cachaça",
-            "Vodca/vodka", "Gim/gin", "Uísque/whisky", "Bebida de soja/leite de soja", "Leite de amêndoas",
-            "Sopa instantânea/sopa em pó", "Whey protein/whey",
-        ],
-    ),
-    (
-        "Geladeira e carnes",
-        &[
-            "Leite integral", "Leite desnatado", "Leite semidesnatado", "Leite fermentado/yakult", "Bebida láctea",
-            "Iogurte natural", "Iogurte grego", "Creme de leite fresco", "Sobremesa láctea/danette",
-            "Queijo muçarela/muçarela/mussarela/queijo mussarela", "Queijo prato",
-            "Queijo minas/queijo branco/queijo frescal", "Queijo coalho", "Queijo parmesão/parmesão",
-            "Queijo ralado", "Queijo provolone/provolone", "Queijo gorgonzola/gorgonzola", "Queijo cheddar/cheddar",
-            "Ricota", "Cream cheese", "Manteiga sem sal", "Manteiga de garrafa", "Mortadela", "Salame",
-            "Peito de peru", "Apresuntado", "Patê", "Bacon", "Linguiça calabresa/calabresa", "Linguiça toscana",
-            "Paio", "Carne seca/charque/jabá", "Carne de sol", "Bife", "Alcatra", "Contrafilé/contra filé",
-            "Picanha", "Filé-mignon/filé mignon", "Patinho", "Coxão mole", "Coxão duro", "Acém", "Músculo",
-            "Maminha", "Fraldinha", "Costela bovina/costela", "Fígado", "Rabada", "Dobradinha",
-            "Carne de porco/carne suína", "Bisteca/bisteca suína", "Lombo suíno/lombo", "Pernil",
-            "Costelinha de porco/costelinha", "Pertences para feijoada", "Peito de frango", "Filé de frango",
-            "Coxa de frango", "Sobrecoxa de frango/sobrecoxa", "Asa de frango/asinha", "Frango inteiro",
-            "Frango a passarinho", "Coração de frango", "Moela", "Pé de frango", "Peru", "Tilápia/filé de tilápia",
-            "Salmão", "Merluza", "Pescada", "Bacalhau", "Camarão", "Hambúrguer", "Hambúrguer de frango",
-            "Nuggets/empanado de frango", "Almôndega", "Quibe/kibe", "Lasanha", "Pizza",
-            "Batata congelada/batata frita congelada", "Legumes congelados", "Brócolis congelado",
-            "Ervilha congelada", "Açaí", "Sorvete", "Picolé", "Polpa de fruta", "Torta salgada/empadão",
-            "Comida congelada/prato pronto", "Coxinha", "Salgado congelado/salgadinho de festa", "Pão de alho",
-            "Massa de pastel/massa para pastel", "Massa de pizza/massa para pizza", "Nhoque", "Ravióli", "Tofu",
-            "Ovos de codorna",
-        ],
-    ),
-    (
-        "Frutas e verduras",
-        &[
-            "Abacate", "Abacaxi", "Acerola", "Ameixa", "Banana-da-terra/banana da terra", "Banana nanica",
-            "Banana prata", "Caju", "Caqui", "Coco/coco seco", "Figo", "Goiaba", "Jabuticaba", "Kiwi",
-            "Limão-siciliano/limão siciliano", "Maçã verde", "Manga", "Maracujá", "Melancia", "Melão",
-            "Mexerica/tangerina/bergamota/ponkan", "Mirtilo/blueberry", "Morango", "Pera", "Pêssego", "Uva",
-            "Abóbora", "Abobrinha", "Batata-doce/batata doce", "Mandioquinha/batata-baroa/batata baroa", "Berinjela",
-            "Beterraba", "Cará", "Inhame", "Chuchu", "Mandioca/aipim/macaxeira", "Milho verde/espiga de milho",
-            "Pepino", "Pimentão/pimentão verde", "Pimentão vermelho", "Pimentão amarelo", "Quiabo", "Rabanete",
-            "Jiló", "Maxixe", "Vagem", "Tomate cereja", "Cebola roxa", "Alho-poró/alho poró", "Gengibre",
-            "Pimenta dedo-de-moça/pimenta dedo de moça", "Cogumelo fresco/cogumelo/shimeji", "Acelga", "Agrião",
-            "Alface americana", "Almeirão", "Brócolis", "Escarola/chicória", "Couve/couve manteiga",
-            "Couve-flor/couve flor", "Espinafre", "Repolho", "Repolho roxo", "Rúcula", "Salsão/aipo",
-            "Salsinha/salsa", "Cebolinha", "Coentro", "Hortelã", "Manjericão", "Alecrim", "Salada pronta",
-        ],
-    ),
-    (
-        "Limpeza",
-        &[
-            "Sabão para lava-louças/detergente para lava-louças/sabão para lava louças", "Sabão de coco",
-            "Sabão em pasta", "Alvejante", "Tira-manchas/tira manchas/vanish", "Passa-roupa/passa roupa", "Cloro",
-            "Desengordurante", "Limpa-vidros/limpa vidros", "Limpa-pisos/limpa pisos", "Limpa-forno/limpa forno",
-            "Tira-limo/tira limo", "Saponáceo/sapólio/cif", "Limpador perfumado",
-            "Aromatizador de ambiente/bom ar/desodorizador", "Pedra sanitária/pastilha sanitária",
-            "Cera para piso/cera", "Removedor", "Álcool em gel", "Desentupidor líquido/soda cáustica", "Antimofo",
-            "Pano de chão", "Pano de prato", "Pano multiuso/perfex", "Flanela", "Escova de limpeza", "Vassoura",
-            "Rodo", "Refil de mop/mop", "Luva de borracha/luva de limpeza",
-            "Saco para alimentos/saquinho para freezer", "Saco com fecho/ziploc", "Papel-manteiga/papel manteiga",
-            "Marmita de alumínio/marmitex", "Copo descartável", "Prato descartável", "Talher descartável", "Canudo",
-            "Palito de dente", "Espeto de churrasco/palito de churrasco", "Refil de repelente elétrico",
-            "Raticida/veneno de rato", "Isca para barata/mata-barata/mata barata", "Mata-formiga/mata formiga",
-        ],
-    ),
-    (
-        "Higiene",
-        &[
-            "Sabonete líquido", "Sabonete íntimo", "Sabonete facial", "Xampu anticaspa/shampoo anticaspa",
-            "Creme para pentear/creme de pentear", "Máscara para cabelo/creme de hidratação",
-            "Óleo para cabelo/reparador de pontas", "Gel para cabelo/gel fixador",
-            "Tintura de cabelo/tinta de cabelo", "Água oxigenada", "Enxaguante bucal/antisséptico bucal",
-            "Desodorante para os pés", "Talco", "Hidratante/creme hidratante", "Creme para as mãos",
-            "Protetor solar", "Protetor labial", "Repelente", "Espuma de barbear/creme de barbear",
-            "Loção pós-barba/loção pós barba", "Cera para depilação", "Creme depilatório", "Absorvente interno",
-            "Protetor diário/absorvente diário", "Fralda geriátrica", "Lenço de papel", "Demaquilante",
-            "Água micelar", "Acetona/removedor de esmalte", "Esmalte", "Lixa de unha", "Curativo/band-aid/band aid",
-            "Gaze", "Esparadrapo", "Soro fisiológico", "Preservativo/camisinha", "Perfume/colônia",
-            "Disco de algodão",
-        ],
-    ),
-    (
-        "Bebê",
-        &[
-            "Sabonete infantil/sabonete de bebê", "Xampu infantil/xampu de bebê/shampoo infantil",
-            "Condicionador infantil", "Óleo para bebê", "Colônia infantil", "Hidratante infantil", "Papinha",
-            "Cereal infantil/mucilon", "Composto lácteo", "Biscoito infantil",
-            "Creme dental infantil/pasta de dente infantil", "Escova de dente infantil", "Protetor solar infantil",
-            "Repelente infantil", "Sabão para roupa de bebê", "Chupeta",
-        ],
-    ),
-    (
-        "Pets",
-        &[
-            "Ração de filhote", "Ração úmida para cachorro/sachê para cachorro",
-            "Ração úmida para gato/sachê para gato", "Petisco para cachorro/bifinho", "Petisco para gato",
-            "Osso para cachorro", "Tapete higiênico", "Saquinho para cocô",
-            "Xampu para cachorro/shampoo para cachorro", "Antipulgas", "Vermífugo", "Eliminador de odores",
-            "Ração de passarinho/alpiste", "Ração de peixe",
-        ],
-    ),
-    (
-        OUTROS,
-        &[
-            "Pilha", "Bateria", "Lâmpada", "Vela", "Vela de aniversário", "Carvão",
-            "Gás de cozinha/botijão de gás/gás", "Gelo", "Isqueiro", "Fita adesiva/durex", "Cola",
-            "Refil de filtro de água", "Adubo",
-        ],
-    ),
-];
+use std::sync::LazyLock;
 
+/// Seção da lista de compras para o que não está no arquivo nem se parece com nada dele.
 pub const OUTROS: &str = "Outros";
+
+/// Nome mais curto para os títulos que não cabem na tela. O que vem antes de " - " já sai sozinho.
+const MENUS: &[(&str, &str)] = &[
+    ("Temperos Frescos e Ervas", "Temperos Frescos"),
+    ("Bovinos", "Carne Bovina"),
+    ("Suínos", "Carne Suína"),
+    ("Peixaria e Frutos do Mar", "Peixaria"),
+    ("Padaria e Confeitaria", "Padaria"),
+    ("Grãos, Cereais e Farinhas", "Grãos e Farinhas"),
+    ("Óleos, Azeites e Vinagres", "Óleos e Vinagres"),
+    ("Enlatados e Conservas", "Enlatados"),
+    ("Temperos, Condimentos e Especiarias", "Temperos"),
+    ("Matinais, Cafés e Chás", "Cafés, Chás e Matinais"),
+    ("Doces, Biscoitos e Snacks", "Doces e Biscoitos"),
+    ("Bebidas Não Alcoólicas", "Bebidas"),
+    ("Limpeza e Lavanderia", "Limpeza"),
+    ("Utilidades Domésticas e Descartáveis", "Utilidades Domésticas"),
+    ("Bebês e Infantil", "Bebês"),
+];
+
+/// Palavras gerais que não são o começo de nenhum produto do menu certo.
+pub const GERAIS: &[(&str, &str)] = &[
+    ("Frutas", "fruta"),
+    ("Legumes e Verduras", "verdura/legume/salada"),
+    ("Carne Suína", "porco/carne de porco/pé de porco"),
+    ("Aves", "galinha/pé de galinha/pé de frango"),
+    ("Peixaria", "peixe/filé de peixe"),
+    ("Laticínios e Ovos", "danone"),
+    ("Doces e Biscoitos", "bolacha/doce/pé de moleque"),
+];
+
+/// Outros jeitos de dizer um produto do arquivo, para a fala e a busca.
+const APELIDOS: &[(&str, &str)] = &[
+    ("Banana Caturra / Nanica", "banana caturra/banana nanica"),
+    ("Bergamota / Tangerina / Mexerica", "bergamota/tangerina/mexerica/ponkan"),
+    ("Fruta do Conde / Pinha", "fruta do conde/pinha"),
+    ("Limão Cravo / Rosa", "limão cravo/limão rosa"),
+    ("Limão Taiti", "limão tahiti"),
+    ("Mirtilo (Blueberry)", "blueberry"),
+    ("Abóbora Cabotiá", "cabotiá/abóbora japonesa"),
+    ("Aipim / Mandioca", "aipim/mandioca/macaxeira"),
+    ("Batata Baroa / Mandioquinha", "batata baroa/mandioquinha"),
+    ("Batata Inglesa / Monalisa", "batata inglesa"),
+    ("Cogumelo Shiitake", "shiitake"),
+    ("Cogumelo Shimeji", "shimeji"),
+    ("Couve-Manteiga", "couve"),
+    ("Escarola / Chicória", "escarola/chicória"),
+    ("Milho Verde (Espiga)", "espiga de milho/milho na espiga"),
+    ("Pimenta Dedo-de-Moça", "dedo-de-moça"),
+    ("Salsão / Aipo", "salsão/aipo"),
+    ("Salsa / Salsinha", "salsa/salsinha"),
+    ("Carne Seca / Charque", "carne seca/charque"),
+    ("Costela Bovina (Janela / Minga)", "costela"),
+    ("Fígado Bovino", "fígado"),
+    ("Fraldinha / Vazio", "fraldinha/vazio"),
+    ("Barriga Suína / Pancetta", "barriga suína/pancetta"),
+    ("Toucinho / Torresmo", "toucinho/torresmo"),
+    ("Mexilhão / Marisco", "mexilhão/marisco"),
+    ("Bacon em Manta / Pedaço", "bacon em pedaço"),
+    ("Linguiça Calabresa Defumada", "calabresa"),
+    ("Linguiça Paio", "paio"),
+    ("Queijo Gorgonzola", "gorgonzola"),
+    ("Queijo Mussarela", "mussarela/muçarela/queijo muçarela"),
+    ("Queijo Parmesão (Pedaço)", "parmesão"),
+    ("Queijo Provolone", "provolone"),
+    ("Queijo Ricota", "ricota"),
+    ("Bebida Láctea / Achocolatado Pronto", "bebida láctea/achocolatado pronto/toddynho"),
+    ("Leite Fermentado (Yakult/Similar)", "yakult"),
+    ("Petit Suisse (Danoninho)", "danoninho"),
+    ("Esfiha", "esfirra"),
+    ("Pão de Cachorro-Quente", "pão de hot dog"),
+    ("Pão Francês / Cacetinho", "pão francês/cacetinho/pãozinho/pão de sal"),
+    ("Pão Sírio / Pita", "pão sírio/pão pita"),
+    ("Rap10 / Tortilha de Trigo", "rap10/tortilha/tortilha de trigo"),
+    ("Torta Doce / Salgada", "torta doce/torta salgada"),
+    ("Amido de Milho (Maizena)", "maisena/maizena"),
+    ("Arroz Agulhinha / Branco", "arroz agulhinha/arroz branco"),
+    ("Canjica Branca / Amarela", "canjica branca/canjica amarela"),
+    ("Farinha de Milho (Flocão/Cuscuz)", "flocão/cuscuz"),
+    ("Fermento Químico em Pó (Bolo)", "fermento em pó/pó royal"),
+    ("Linhaça Dourada / Marrom", "linhaça dourada/linhaça marrom"),
+    ("Mistura para Bolo", "massa de bolo/massa para bolo"),
+    ("Proteína de Soja (PTS)", "carne de soja"),
+    ("Macarrão Espaguete", "espaguete"),
+    ("Macarrão Farfalle (Gravatinha)", "macarrão gravatinha"),
+    ("Macarrão Fettuccine / Talharim", "fettuccine/talharim/macarrão talharim"),
+    ("Macarrão Fusilli (Parafuso)", "macarrão parafuso"),
+    ("Macarrão Instantâneo (Miojo)", "miojo/lámen"),
+    ("Macarrão Padre Nosso / Ave Maria", "macarrão padre nosso/macarrão ave maria"),
+    ("Macarrão Penne", "penne"),
+    ("Atum em Lata (Óleo / Água)", "atum"),
+    ("Azeitona Verde sem Caroço / Fatiada", "azeitona verde sem caroço/azeitona fatiada"),
+    ("Cogumelo Champignon em Conserva", "champignon"),
+    ("Ervilha em Conserva", "ervilha/ervilha em lata"),
+    ("Milho Verde em Conserva", "milho/milho em conserva/milho em lata"),
+    ("Palmito em Conserva (Inteiro/Picado)", "palmito"),
+    ("Pepino em Conserva (Picles)", "picles"),
+    ("Sardinha em Lata (Óleo / Tomate)", "sardinha"),
+    ("Óleo de Soja", "óleo de cozinha"),
+    ("Açafrão / Cúrcuma", "açafrão/cúrcuma"),
+    ("Alho em Pó / Granulado", "alho em pó/alho granulado"),
+    ("Colorau / Urucum", "colorau/urucum/colorífico"),
+    ("Essência de Baunilha", "baunilha"),
+    ("Ketchup", "catchup"),
+    ("Molho Barbecue", "barbecue"),
+    ("Molho Shoyu", "shoyu/molho de soja"),
+    ("Orégano Desidratado", "orégano"),
+    ("Pimenta-do-Reino Moída", "pimenta-do-reino"),
+    ("Tempero Completo / Pasta de Alho", "tempero completo/tempero pronto/pasta de alho"),
+    ("Tempero em Sachê (Sazón/Similar)", "sazón"),
+    ("Achocolatado em Pó (Nescau/Toddy)", "achocolatado/nescau/toddy"),
+    ("Café Solúvel", "nescafé"),
+    ("Café Torrado e Moído", "pó de café/café em pó/café moído"),
+    ("Cereal Matinal (Sucrilhos/Corn Flakes)", "sucrilhos"),
+    ("Creme de Avelã (Nutella)", "nutella"),
+    ("Erva-Mate (Chimarrão)", "chimarrão/erva de chimarrão"),
+    ("Filtro de Papel para Café (102/103)", "filtro de café/coador de café"),
+    ("Bala / Drops", "bala/drops"),
+    ("Biscoito Água e Sal / Cream Cracker", "biscoito água e sal/bolacha água e sal/cream cracker"),
+    ("Biscoito de Maizena", "biscoito de maisena/bolacha de maisena"),
+    ("Biscoito Maria", "bolacha maria"),
+    ("Biscoito Recheado", "bolacha recheada"),
+    ("Chocolate Amargo / Meio Amargo", "chocolate amargo/chocolate meio amargo"),
+    ("Pipoca de Micro-ondas", "pipoca de microondas"),
+    ("Salgadinho Batata Chips (Ruffles/Pringles)", "batata chips/ruffles/pringles"),
+    ("Salgadinho de Milho (Doritos/Cheetos)", "doritos/cheetos"),
+    ("Batata Palito Congelada", "batata congelada/batata frita congelada"),
+    ("Batata Smile / Noisette", "batata smile/batata noisette"),
+    ("Empanado de Frango / Nuggets", "empanado de frango/nuggets"),
+    ("Água Mineral sem Gás (Garrafa/Galão)", "água mineral/água sem gás/galão de água"),
+    ("Bebida Vegetal (Amêndoas/Aveia/Soja)", "leite vegetal/leite de soja/leite de aveia/leite de amêndoas"),
+    ("Chá Gelado (Ice Tea)", "ice tea"),
+    ("Energético", "red bull"),
+    ("Isotônico (Gatorade/Powerade)", "gatorade/powerade"),
+    ("Refrigerante Cola", "coca-cola/coca/pepsi"),
+    ("Refrigerante Cola Zero", "coca zero/coca-cola zero"),
+    ("Refrigerante Guaraná", "guaraná"),
+    ("Refrigerante Laranja", "fanta/fanta laranja"),
+    ("Refrigerante Limão", "sprite/soda"),
+    ("Suco em Pó", "suco de saquinho"),
+    ("Cachaça", "pinga"),
+    ("Cerveja Lata / Long Neck", "cerveja em lata/cerveja long neck"),
+    ("Espumante / Prosecco", "espumante/prosecco"),
+    ("Whisky", "uísque"),
+    ("Acetona / Removedor de Esmalte", "acetona/removedor de esmalte"),
+    ("Aparelho de Barbear / Lâminas", "aparelho de barbear/lâmina de barbear/gilete/gillette"),
+    ("Cotonete (Haste Flexível)", "haste flexível"),
+    ("Creme de Barbear / Espuma", "creme de barbear/espuma de barbear"),
+    ("Creme Dental / Pasta de Dente", "creme dental/pasta de dente"),
+    ("Creme Hidratante Corporal", "hidratante"),
+    ("Curativo Adesivo (Band-Aid)", "band-aid"),
+    ("Desodorante Roll-On / Creme", "desodorante roll-on/desodorante creme"),
+    ("Gel / Pomada para Cabelo", "gel para cabelo/gel de cabelo/pomada para cabelo"),
+    ("Preservativo", "camisinha"),
+    ("Protetor Solar", "filtro solar"),
+    ("Shampoo", "xampu"),
+    ("Água Sanitária", "cândida/q-boa/qboa"),
+    ("Álcool 70% Líquido", "álcool 70/álcool líquido"),
+    ("Desodorizador de Ambiente (Aerossol)", "bom ar"),
+    ("Esponja de Aço (Bombril)", "bombril/palha de aço"),
+    ("Esponja Dupla Face", "esponja de louça/esponja de pia/bucha"),
+    ("Limpador Multiuso (Veja/Similar)", "multiuso"),
+    ("Luva de Borracha / Limpeza", "luva de borracha/luva de limpeza"),
+    ("Odorizador Sanitário (Pedra/Gel)", "pedra sanitária"),
+    ("Pano Multiuso (Perfex)", "perfex"),
+    ("Prendedor de Roupas", "pregador/pregador de roupa"),
+    ("Sabão em Barra (Coco/Glicerina)", "sabão de coco/sabão em pedra"),
+    ("Saponáceo Cremoso (Cif)", "cif"),
+    ("Tira Manchas (Vanish)", "vanish"),
+    ("Acendedor / Isqueiro", "acendedor/isqueiro"),
+    ("Pilha AA / AAA", "pilha aa/pilha aaa/pilha palito"),
+    ("Plástico Filme (PVC)", "papel filme/filme plástico"),
+    ("Saco para Freezer / Congelar", "saco para freezer/saco para congelar"),
+    ("Saco Zip Lock", "zip lock/ziploc"),
+    ("Creme Preventivo de Assaduras", "pomada de assadura/pomada para assadura/hipoglós"),
+    ("Lenço Umedecido Infantil", "lenço umedecido de bebê"),
+    ("Areia Higiênica para Gatos", "areia de gato/areia para gato"),
+    ("Biscoito / Petisco para Cães", "petisco para cães/petisco para cachorro/biscoito para cachorro"),
+    ("Ração Seca para Cães (Adulto/Filhote)", "ração para cães/ração de cachorro/ração para cachorro"),
+    ("Ração Seca para Gatos (Adulto/Filhote/Castrado)", "ração para gatos/ração de gato"),
+    ("Sachê / Ração Úmida para Cães", "ração úmida para cães/sachê para cães/sachê para cachorro"),
+    ("Sachê / Ração Úmida para Gatos", "ração úmida para gatos/sachê para gatos"),
+];
 
 pub struct Produto {
     pub nome: &'static str,
-    pub cat: &'static str,
+    /// O menu em que ele aparece, que também é a seção dele na lista de compras.
+    pub menu: &'static str,
     pub apelidos: Vec<&'static str>,
 }
 
-pub fn produtos() -> impl Iterator<Item = Produto> {
-    comuns().chain(ler(MAIS))
+impl Produto {
+    /// O nome sem o que vem entre parênteses, que ninguém fala.
+    pub fn nome_falado(&self) -> &'static str {
+        self.nome.split(" (").next().unwrap_or(self.nome)
+    }
 }
 
-pub fn comuns() -> impl Iterator<Item = Produto> {
-    ler(CATALOGO)
+pub static PRODUTOS: LazyLock<Vec<Produto>> = LazyLock::new(|| {
+    let mut menu = OUTROS;
+    let mut lista = vec![];
+    for linha in include_str!("produtos.md").lines() {
+        if let Some(titulo) = linha.strip_prefix("## ") {
+            let titulo = titulo.rsplit(" - ").next().unwrap_or(titulo).trim();
+            menu = MENUS.iter().find(|(t, _)| *t == titulo).map_or(titulo, |(_, curto)| curto);
+        } else if let Some((nome, _)) = linha.strip_prefix("| ").and_then(|l| l.split_once(" | "))
+            && nome != "Nome"
+            && nome != "---"
+        {
+            let apelidos = APELIDOS.iter().filter(|(n, _)| *n == nome).flat_map(|(_, a)| a.split('/')).collect();
+            lista.push(Produto { nome, menu, apelidos });
+        }
+    }
+    lista
+});
+
+/// Os menus, na ordem do arquivo.
+pub fn menus() -> impl Iterator<Item = &'static str> {
+    PRODUTOS.chunk_by(|a, b| a.menu == b.menu).map(|grupo| grupo[0].menu)
 }
 
-fn ler(lista: &'static [(&'static str, &'static [&'static str])]) -> impl Iterator<Item = Produto> {
-    lista.iter().flat_map(|(cat, textos)| {
-        textos.iter().map(|texto| {
-            let mut nomes = texto.split('/');
-            Produto { nome: nomes.next().unwrap_or_default(), cat, apelidos: nomes.collect() }
-        })
-    })
+#[cfg(test)]
+mod testes {
+    use super::*;
+    use crate::regras::chave;
+    use std::collections::HashMap;
+
+    #[test]
+    fn todos_os_produtos_do_arquivo_estao_nos_menus() {
+        assert_eq!((PRODUTOS.len(), menus().count()), (705, 25));
+        assert!(PRODUTOS.iter().all(|p| !p.nome.is_empty() && p.menu != OUTROS));
+        assert!(menus().all(|m| m.chars().count() <= 22), "menu com nome comprido demais para a tela");
+    }
+
+    /// Trocar o arquivo pode deixar para trás um título, um nome ou um apelido repetido.
+    #[test]
+    fn nomes_curtos_e_apelidos_combinam_com_o_arquivo() {
+        for curto in MENUS.iter().map(|(_, c)| c).chain(GERAIS.iter().map(|(m, _)| m)) {
+            assert!(menus().any(|m| m == *curto), "menu que não existe: {curto}");
+        }
+        for (nome, _) in APELIDOS {
+            assert!(PRODUTOS.iter().any(|p| p.nome == *nome), "produto que não existe: {nome}");
+        }
+        let mut donos = HashMap::new();
+        for p in PRODUTOS.iter() {
+            assert_eq!(donos.insert(chave(p.nome), p.nome), None, "repetido: {}", p.nome);
+        }
+        for p in PRODUTOS.iter() {
+            for apelido in &p.apelidos {
+                let antes = donos.insert(chave(apelido), p.nome);
+                assert!(antes.is_none(), "\"{apelido}\" é de {antes:?} e de {}", p.nome);
+            }
+        }
+    }
 }
